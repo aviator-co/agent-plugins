@@ -115,6 +115,8 @@ These steps are for one session that holds several PRs; repeat them for each.
    - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" --criteria-file <their full AC> --from r/<n>`. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
    Decisions stay on r/<n>. Point each moved PR's `Review:` line at r/<m>.
 
+A `ready`, `add`, `remove` or split changes what a review covers without a push. After any of them, load the `specbits` skill for each review it changed, so a review doesn't keep specbits about PRs it no longer holds and a new review doesn't go without.
+
 What the server allows, so you never suggest what it will refuse:
 - A PR is in at most one review. A PR already in r/<m> can't join another review; it leaves only through `remove` from r/<m>.
 - `add` works on a draft or a ready review. Adding to a ready review starts no run: it cancels the review's running verification and holds every PR's check until you run it again with `aviator verify r/<n>`.
@@ -249,6 +251,10 @@ Last, record the decisions the user confirmed in Step 4 through the `decisions` 
 
 When a criterion is observable at runtime, load the `verify-evidence` skill for the session next and follow it. It captures a local run of the change and gets the user's sign-off before it uploads anything.
 
+### Specbits for the review's Overview
+
+Once the branch's head is pushed, load the `specbits` skill for the session and follow it. If it adds none, report that in a line and move on.
+
 ## Step 7: Keep the criteria fresh
 
 AC are a living contract. As commits land, the code drifts from what the user signed off on — new behavior, shifted scope, an edge case handled differently. **Stale AC verify the wrong thing.**
@@ -267,6 +273,8 @@ Work moved between PRs in different sessions means **both** sessions need editin
 Never submit `aviator verify` again to refresh AC, since that creates a second session. Use `aviator edit`. An edit doesn't start a run (Step 8).
 
 A new commit also outdates submitted evidence. When the review has a local submission, load `verify-evidence` to capture again for the new head. When it has none, load it as Step 6 does, unless the user already passed on local evidence for this review.
+
+Load `specbits` for the session again too, once the new head is pushed, whether or not the criteria changed.
 
 ## Step 8: Working with results
 
