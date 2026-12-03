@@ -180,6 +180,10 @@ Untouched: PRs that pre-date this session, and anyone else's PRs. This applies o
 
 Last, record the decisions the user confirmed in Step 4 through the `decisions` skill, on each branch's new session. That confirmation covers them, so don't ask again, and the PR doesn't need to be open.
 
+### Evidence from a local run
+
+When a criterion is observable at runtime, load the `verify-evidence` skill for the session next and follow it. It captures a local run of the change and gets the user's sign-off before it uploads anything.
+
 ## Step 7: Keep the criteria fresh
 
 AC are a living contract. As commits land, the code drifts from what the user signed off on — new behavior, shifted scope, an edge case handled differently. **Stale AC verify the wrong thing.**
@@ -196,6 +200,8 @@ After any meaningful change on a branch, pushed or still local (a changed contra
 Work reparented between branches in a stack usually means **two** sessions need editing.
 
 Never submit `aviator verify` again to refresh AC, since that creates a second session. Use `aviator edit`. An edit doesn't start a run (Step 8).
+
+A new commit also outdates submitted evidence. When the review has a local submission, load `verify-evidence` to capture again for the new head. When it has none, load it as Step 6 does, unless the user already passed on local evidence for this review.
 
 ## Step 8: Working with results
 
