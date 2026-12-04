@@ -50,7 +50,7 @@ Read the criteria with `aviator show r/<n> --json`. Each has a `text` and a `sta
 
 A criterion observable at runtime (a page shows something, an endpoint answers something, a command prints something) needs a scenario. A code-only one can be left out: Verify routes criteria no scenario covers to its code scan.
 
-For each runtime criterion, the evaluator needs to see the claim in a file. A criterion about a change wants the before and the after; one that says something is refused wants the refusal and the state that shows nothing happened. If the real behavior can't be produced locally and you fall back to a stub or test output, say so in the step text.
+For each runtime criterion, the evaluator needs to see the claim in a file. A criterion about a change wants the before and the after; one that says something is refused wants the refusal and the state that shows nothing happened. If the real behavior can't be produced locally and you fall back to a stub or test output, say so in the manifest's `setup` (step 6).
 
 Cover the states the change can land in, not just the ones it was written for. For each input the changed code reads or branches on (a status enum, a nullable field, an empty list, a flag, an older backend), list every value it can take, from the schema or the type rather than from memory. Capture each value the change could meet, including the ones it should leave alone: for something shown conditionally, capture where it appears and where it must not. A value you leave out is a call to name in the plan. When a state shows behavior no criterion speaks to, tell the user before submitting.
 
@@ -79,6 +79,7 @@ Read the [manifest reference](https://docs.aviator.co/verify/how-to-guides/submi
 ```json
 {
   "commit_sha": "<the full 40-character SHA from step 3>",
+  "setup": "Local app on a seeded dev database. The push provider is a stub that rejects the first delivery it gets.",
   "scenarios": [
     {
       "summary": "A retry from the delivery log routes the rejected delivery",
@@ -101,7 +102,8 @@ Read the [manifest reference](https://docs.aviator.co/verify/how-to-guides/submi
 }
 ```
 
-- **Step text** says what was done, including any caveat: a stub, test output, data you set up.
+- **Step text** says what was done in that step, the way a tester would follow it.
+- **`setup`** is optional. It holds how the run was produced, where that helps someone read the captures: data you seeded, a stub or test output standing in for something real, a flag you turned on. On the manifest it covers the whole run, and on a scenario it covers that one. It keeps that out of the step text, and the evaluator reads it with the captures. Up to 4000 characters. If `aviator evidence submit --help` doesn't mention `setup`, the CLI predates it: put it in the scenario's first step instead.
 - **Labels** say what the file shows, with the specifics. The evaluator reads them first, and a label claims only what the file shows.
 - **`criteria`** pins the criteria a scenario answers, by `stable_key`. Verify maps unpinned criteria itself, which may not match what you meant.
 - **Paths** are relative to the manifest file.
