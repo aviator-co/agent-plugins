@@ -1,19 +1,31 @@
 ---
 name: verify-submit
-description: "Submit a PR's intent and acceptance criteria to Aviator for Verify, for code the user writes themselves; Aviator verifies each PR against the criteria. Use for \"submit a spec\", \"spec submit\", \"submit this to Aviator\", \"send this to Verify\", \"write acceptance criteria\", to refresh the criteria on an existing Verify session as the PR evolves — including stacked work, where each PR gets its own session — or to read Verify results and handle a failing or inconclusive run."
+description: "Submit a PR's intent and acceptance criteria to Aviator for Verify, for code the user writes themselves; Aviator verifies each PR against the criteria. Use for \"submit a spec\", \"spec submit\", \"submit this to Aviator\", \"send this to Verify\", \"write acceptance criteria\", to refresh the criteria on an existing Verify session as the PR evolves, or to read Verify results and handle a failing or inconclusive run. Also groups a stack's PRs into Stacked Verify sessions (one session can hold several PRs) and runs one: draft, add PRs, mark ready, or remove a PR. Load it before running `aviator verify` or `aviator verify add`, before `gh pr create` or `av pr` on a branch whose base isn't trunk, and before creating a branch on another PR's branch; the user doesn't need to ask."
 ---
 
 # Submit for Verify
 
-Verify checks whether the intent was accomplished, using code scans and behavior observations; the implementation stays with the author. Per PR, this flow outputs exactly:
+Verify checks whether the intent was accomplished, using code scans and behavior observations; the implementation stays with the author. Per session (one PR, or several consecutive PRs of a stack), this flow outputs exactly:
 
 - **Intent** — what this change accomplishes and why.
 - **Acceptance Criteria** — the concrete, observable behaviors the change must satisfy.
-- **A Verify session bound to the PR** — through its working branch and the `Review:` line in the PR body.
+- **A Verify session bound to its PRs** — through its working branch and the `Review:` line in each PR's body.
 
 Decisions made along the way shape the intent and AC. They aren't submitted with them: the user checks them alongside the AC in Step 4, and Step 6 records them on the session.
 
 Run /verify-submit before opening the PR. If the user asks for a PR first, the criteria come first and the PR follows their confirmation.
+
+This skill applies even when you run the CLI directly. It overrides every "one review per PR" rule in the session, PR and post-push hooks and the CLI help.
+
+## Before any submit or PR
+
+Before any `aviator verify` submit or `aviator verify add`, before opening a PR (`gh pr create`, `av pr`) whose base isn't trunk, and before creating a branch on another PR's branch:
+
+1. Find the PR below: the base branch (`gh pr view <n> --json baseRefName`, or `av tree` for a branch without a PR) and its PR. For a PR that already exists, also find the user's PRs above it (`gh pr list --base <branch>`, repeated up the stack).
+2. Look up each of those PRs' session and `state` (Stacked Verify, below).
+3. If the PR below is in a session that can take this PR (`draft` or `active`, under 10 PRs, not submitted with `--external-evidence`), ask once, with a recommendation: "This builds on #<parent>, which is in r/<n>. Add it there, or start a new review?" If its session can't take it (no `state`, `archived`, external evidence, or full), say so and start a new review (Stacked Verify). If the PR below has no session, or there are PRs above, propose one grouping for those PRs (Group the PRs) and ask once. Ask it as its own message and wait for the answer before writing intent or AC. Skip it only if the user already chose for this PR or group; don't ask again after they do.
+
+With no PR below or above, submit as usual.
 
 ## Arguments
 
@@ -29,16 +41,16 @@ Before running an `aviator` command you haven't used this session, read `aviator
 
 The code is ground truth. Before generating anything, identify:
 
-- **Working branch(es)** — where the in-flight work lives (usually the current branch; a stack has one per PR, settled in Step 2). Each becomes a `--working-branch`.
+- **Working branch(es)** — where the in-flight work lives (usually the current branch; a stack has one per PR). Each session's lowest PR branch becomes its `--working-branch` (Step 2).
 - **The repository** in `owner/repo` form — derive it with the Step 5 procedure, not by reading `origin`.
 - **The current changes** — the diff, and enough of the code around it to know what it does. For a stacked branch, read its diff **against its parent** — that's what its PR contributes.
-- **The decisions** the session settled, as the Decisions section of [references/acceptance-criteria.md](references/acceptance-criteria.md) defines them. In a stack, each belongs to the PR whose diff carries it.
+- **The decisions** the session settled, as the Decisions section of [references/acceptance-criteria.md](references/acceptance-criteria.md) defines them. In a stack, each belongs to the session holding the PR whose diff carries it.
 
 Draw everything below from what the code does and those decisions, cross-checked against `$ARGUMENTS` and any spec or plan already in the session. Never from imagination.
 
 ## Step 2: Determine the units of verification
 
-**One Verify session per PR.** A session binds to exactly one PR, and resubmitting a branch that already has a session is not supported. **N PRs means N `aviator verify` invocations.** Settle the count before writing anything.
+**A session holds one PR, or several consecutive PRs of a stack (Stacked Verify, below).** Resubmitting a branch that already has a session is not supported. Settle the grouping before writing anything.
 
 Detect the shape of the work, not the tool — people stack with `av`, Graphite, `gh`, or plain `git`:
 
@@ -48,9 +60,9 @@ Detect the shape of the work, not the tool — people stack with `av`, Graphite,
 
 Tool markers (`.git/av/av.db`, a Graphite config) corroborate, never decide — an av-initialized repo can still hold one plain branch off trunk. **When it's ambiguous, ask:** "one PR, or a stack?"
 
-Then, per PR: its own invocation and `--working-branch`; its own **intent**, what *that* PR contributes rather than the session's whole story retold; its own **AC**, scoped to its diff **against its parent** (a criterion the parent PR already satisfies doesn't belong on the child); its own `Review:` line.
+Then, per session: its own invocation and `--working-branch` (its lowest PR's branch); its own **intent**, what *its* PRs contribute rather than the whole story retold; its own **AC**, scoped to the diff from its lowest PR's base branch to its top PR (a criterion a session below already covers doesn't belong here). Every PR gets its own session's `Review:` line.
 
-`--target-branch` stays at the repo default even mid-stack: Verify deliberately diffs a stacked PR against its eventual merge target, not its immediate parent. Scope the AC to the PR's own contribution; leave the target alone.
+`--target-branch` stays at the repo default even mid-stack: Verify deliberately diffs a stacked PR against its eventual merge target, not its immediate parent. Scope the AC to the session's own PRs; leave the target alone.
 
 ### Which branches already have a session
 
@@ -60,11 +72,64 @@ Before any submission or PR, one call per branch, batched:
 aviator sessions --repo <owner/repo> --branch <branch> --json
 ```
 
-Empty means no session, so that branch gets `aviator verify` (Step 5). A branch that has one gets `aviator edit` (Step 7), never a second `verify`. Same for a branch the user says was already submitted.
+Empty means no session, so that branch gets `aviator verify` (Step 5), or joins the session below with `aviator verify add` (Stacked Verify). A branch that has one gets `aviator edit` (Step 7), never a second `verify`. Same for a branch the user says was already submitted.
+
+## Stacked Verify
+
+One session (a "review" in the CLI) can hold several consecutive PRs of a stack, and runs once, on the top PR it holds. A stack can have more than one session: PRs 1-3 can share one while PR 4 has its own. Grouping the PRs into sessions is your job: never wait for the user to ask for it.
+
+### Group the PRs
+
+First run `aviator verify add --help`. If it doesn't list `--expected-version`, the CLI has no stacked commands (an older one prints `verify`'s help instead of failing) and `show` reports no `state`: tell the user, and give each PR its own session. `--draft` is hidden from the help but works. If `add` is refused with `stacked-verify-not-enabled`, Stacked Verify is off for this user: say so, and give each PR its own session.
+
+Before the first submit, go up the stack from the bottom. Each PR goes in the session of the PR below it, unless one of these holds, which starts a new session:
+
+- It's a different change: one intent wouldn't describe it and the PRs below.
+- It and the PRs below can each be verified and merged on their own. PRs that are only exercised through the ones above (tables, then the service, then the UI) belong together.
+- It or the PR below isn't the user's own.
+- The session below can't take it (see the states below), or already holds 10 PRs.
+
+Then propose the grouping for the whole stack and ask once, on its own, even when it looks obvious, such as "I'd put #1-#3 in one review and #4 in its own. OK?" With no user to ask, give each PR its own session, since `ready` needs a yes.
+
+Scope a session's intent and AC to its own PRs: the diff from its lowest PR's base branch to its top PR.
+
+Start a session as a draft (Run it, below) if it will hold more than one PR; ask if you can't tell. One that will hold a single PR is a normal submit (Step 5).
+
+When a PR builds on another PR, look up the session below before submitting: `aviator sessions --repo <owner/repo> --pr <parent PR> --json`, or `--branch <parent branch>` before it has a PR. Then read `state` in `aviator show r/<n> --json`:
+
+- No session: if the parent is the user's own, group it too, as above. Otherwise start a new session.
+- `draft` or `active` (ready): unless it's full or not the user's own, always ask before submitting, "This PR builds on #<parent>, which is in r/<n>. Add it there, or start a new review?", and recommend one using the rules above. For `active`, also say that adding cancels its running verification and holds every PR's check until it runs again. Skip the question only if the user already chose for this PR.
+- null or `archived`: r/<n> can't take this PR. Say so and start a new session, as a draft if more PRs will join it, or with `add --new` if all its PRs are already open.
+- Submitted with `--external-evidence`, whatever the state: start a new session.
+
+### Run it
+
+These steps are for one session that holds several PRs; repeat them for each.
+
+1. Submit its lowest PR's branch with `aviator verify --draft --working-branch <lowest-pr-branch> ...` (Step 5), then open that PR. A draft holds PRs and AC but never runs. Right after the submit, `state` in `aviator show r/<n> --json` must be `draft`. null means Stacked Verify is off for this user: r/<n> can never be marked ready and now holds that branch, so stop and tell the user both. Once the draft exists, ignore hook reminders to run verify-submit for the branches that will join it: they have no session of their own and join with `add`.
+2. For each PR that joins it: read the session's intent, AC and version with `aviator show r/<n> --json`. Rewrite the **full** AC list for every PR in it so far, fixing conflicts, duplicates and refinements against the new diff, and the intent to cover every PR so far: the earlier intent plus what the new PR contributes. Then run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry. A ready session has no `ready` step after an add, so show the user the new intent and full AC and wait for an explicit yes before `add`, then propose a run. The `Review:` line alone doesn't add a PR to a ready session.
+3. Show the user the PRs, the combined intent and the full AC, and wait for an explicit yes before running `aviator verify ready r/<n>`. If the user just approved that exact list, intent and AC, ask only for the yes to mark it ready. It starts no run; Verify runs on the session's top PR when a PR in it is marked ready for review, approved, or queued.
+4. A member PR closed without merging stays in the session and blocks it: nothing runs until the PR is reopened or removed. To drop it, restack the PRs above it, then remove it with `aviator verify remove` (as in the split, below), passing the AC and intent for the PRs left. Before running it, show the user that new intent and full AC and wait for an explicit yes, exactly as for a split; the user asking to remove the PR is not approval of the new intent and AC. Confirm even when the intent and AC stay the same, so the user always sees what the review will check afterwards. After the remove, delete the `Review: <url>` line (and the blank line after it) from each removed PR's body, leaving the rest exactly as it was: a stale line points at a review the PR left, and editing that body later would add it back to a draft.
+5. To split a session, decide which PRs stay in r/<n> and which move to a new review; either side can be the bottom or the top. The group whose changes r/<n>'s intent and most of its AC and decisions are about keeps r/<n>, since its decisions and run history stay there; if that's close or unclear, ask the user which group keeps it, naming both, instead of guessing. Write a fresh intent and full AC for each group, the way you would for a new submit, from that group's own diffs, with r/<n>'s current AC (`aviator show r/<n>`) as the reference: keep what still holds for the group, drop what only the other group's PRs do, and add what the group's PRs need that the old list missed. Show the user both groups with each one's intent and full AC, and wait for an explicit yes to that exact text. This approval is mandatory and separate: the user picking which PRs stay, or asking for the split, is not approval of the intent and AC. Never run `remove` or `add --new` until the user has seen both groups' intent and AC and said yes; if they change either, show it again and re-ask. Then:
+   - `aviator verify remove r/<n> --pr <number> [--pr <number>] --intent "<intent for the PRs that stay>" --criteria-file <their full AC> --expected-version <version>`. Run it yourself once the user said yes above; it asks nothing. The removed PRs' checks stay pending.
+   - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" --criteria-file <their full AC> --from r/<n>`. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
+   Decisions stay on r/<n>. Point each moved PR's `Review:` line at r/<m>.
+
+What the server allows, so you never suggest what it will refuse:
+- A PR is in at most one review. A PR already in r/<m> can't join another review; it leaves only through `remove` from r/<m>.
+- `add` works on a draft or a ready review. Adding to a ready review starts no run: it cancels the review's running verification and holds every PR's check until you run it again with `aviator verify r/<n>`.
+- `aviator verify draft r/<n>` moves a ready review back to draft, e.g. to regroup it before it runs; mark it ready again with `aviator verify ready r/<n>`. A running verification finishes and the checks stay.
+- A review holds one chain: each PR's base is the PR below it and its branch contains that PR's head. Two PRs on the same parent can't share a review.
+- `remove` keeps at least one PR, and the PRs left must still form one restacked chain. There is no command to close or delete a review.
+- A review is archived automatically once every PR in it is merged or closed, and reopening a PR doesn't bring it back. An archived review takes no commands; give the PR a new review instead.
+
+When an add, remove or split can't work as asked, say why in one or two sentences, name the review the PR already belongs to if any, and stop. Don't propose rebasing, retargeting or moving PRs to make it fit unless the user asks to restructure the stack. Never rewrite the branch of a PR that is in a ready review. If there are real alternatives, give at most two and recommend one.
+
+Create every PR with its own session's `Review: <full review URL>` as its first body line (Step 6). A bare `r/<n>` doesn't link. Linking through the body adds no AC and keeps the old intent, so after a PR links that way, run `aviator edit r/<n> --criteria-file <full AC list> --expected-version <version> --intent "<intent covering all PRs>"`.
 
 ## Step 3: Write the intent and the Acceptance Criteria
 
-Per PR — one intent and one criteria list, drawn from that PR's own diff and decisions.
+Per session — one intent and one criteria list, drawn from its PRs' own diffs and decisions.
 
 ### The intent
 
@@ -94,15 +159,15 @@ The intent, AC and any scenario guidance are everything Verify receives; callout
 The AC review loop:
 
 - **Primer on the first showing**, so an unfamiliar user knows what they're reading: *"Acceptance Criteria are the code-anchored behaviors this change must satisfy — each one is verified independently. Are these the right ones?"* Natural wording, first time only.
-- **Multiple PRs: group by PR** — branch, that PR's intent, its criteria, its callouts, then its decisions. Seeing the split is how the user catches a criterion sitting on the wrong PR.
+- **Multiple sessions: group by session** — its PRs and why they're together, its intent, its criteria, its callouts, then its decisions. Seeing the split is how the user catches a criterion sitting on the wrong session, and regroups PRs.
 - **End with one direct question.** *"Anything to add, remove, or tighten?"*
-- **Apply the feedback** — add, remove, tighten, split, or move a criterion to the PR it belongs on. Re-show, call out what changed, ask again.
+- **Apply the feedback** — add, remove, tighten, split, or move a criterion to the session it belongs on. Re-show, call out what changed, ask again.
 - **Repeat until the user explicitly confirms.** "Yes" or "go ahead" is enough. Never submit on silence or an implied yes.
 - **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. This covers the first submission only; later changes need a user (Step 8).
 
 ## Step 5: Submit
 
-**Only after the user confirmed in Step 4, and only for a branch Step 2 found without a session** — one that has a session goes to `aviator edit` (Step 7).
+**Only after the user confirmed in Step 4, and only for a branch Step 2 found without a session that isn't joining an existing one.** A branch that has a session goes to `aviator edit` (Step 7); a branch the grouping put in an existing session joins it with `aviator verify add` (Stacked Verify), never `aviator verify`.
 
 ### Preflight
 
@@ -121,9 +186,9 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 
 ### The invocation
 
-- `--intent` **(required)** — this PR's confirmed intent.
-- `--criteria` / `--criteria-file` **(required)** — this PR's confirmed AC, which Verify seeds its structured criteria set from. Mutually exclusive; `--criteria` repeats, but past 2–3 criteria use `--criteria-file` (one per line) to dodge shell quoting.
-- `--working-branch` **(required here)** — this PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
+- `--intent` **(required)** — this session's confirmed intent.
+- `--criteria` / `--criteria-file` **(required)** — this session's confirmed AC, which Verify seeds its structured criteria set from. Mutually exclusive; `--criteria` repeats, but past 2–3 criteria use `--criteria-file` (one per line) to dodge shell quoting.
+- `--working-branch` **(required here)** — this session's lowest PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
 - `--scenario-guidance` (optional): how to check this at runtime when Verify can't work it out, such as which seeded user to log in as. This is the only chance to set it.
 - `--external-evidence` (optional): when Verify can't run the change itself, such as a repo with no preview environment, and the user will run it and submit what they saw. The review is created as a draft that runs nothing until the evidence is in. Load the `verify-evidence` skill next.
@@ -178,7 +243,7 @@ Untouched: PRs that pre-date this session, and anyone else's PRs. This applies o
 
 ### Record the decisions
 
-Last, record the decisions the user confirmed in Step 4 through the `decisions` skill, on each branch's new session. That confirmation covers them, so don't ask again, and the PR doesn't need to be open.
+Last, record the decisions the user confirmed in Step 4 through the `decisions` skill, on each new session. That confirmation covers them, so don't ask again, and the PR doesn't need to be open.
 
 ### Evidence from a local run
 
@@ -192,12 +257,12 @@ After any meaningful change on a branch, pushed or still local (a changed contra
 
 1. **Find the session that owns that branch**, with `aviator sessions --repo <owner/repo> --branch <branch> --json` if this conversation didn't submit it. Editing the wrong session in a stack overwrites the wrong criteria list, silently.
 2. **Read the current version:** `version` (an int), from that lookup or `aviator results r/<n> --json`.
-3. **Compare the AC against that branch's current diff** — its own contribution, against its parent. An AC no longer matching the code, or an intent or scope the AC no longer reflect, means stale. Code doing something the AC don't mention isn't stale on its own.
+3. **Compare the AC against that session's current diff** — its own PRs' contribution, from its lowest PR's base branch to its top PR. An AC no longer matching the code, or an intent or scope the AC no longer reflect, means stale. Code doing something the AC don't mention isn't stale on its own.
 4. **Replace them:** `aviator edit r/<n> --expected-version <version> --criteria-file <path>`. The edit **replaces the entire list**, so the file must hold the COMPLETE new list including unchanged items, in order — add, update, remove and reorder in one atomic edit. On a 409 stale-version error someone else changed the session: re-read the version and retry, since a stale edit writes nothing.
 5. **Hold the Step 3 quality bar**, and confirm the new list with the user before editing.
 6. **Refresh the intent too when the scope shifted:** `aviator edit r/<n> --intent "..."`. An intent edit needs no version and can go in the same call as the criteria.
 
-Work reparented between branches in a stack usually means **two** sessions need editing.
+Work moved between PRs in different sessions means **both** sessions need editing.
 
 Never submit `aviator verify` again to refresh AC, since that creates a second session. Use `aviator edit`. An edit doesn't start a run (Step 8).
 
