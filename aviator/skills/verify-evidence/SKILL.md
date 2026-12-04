@@ -1,6 +1,6 @@
 ---
 name: verify-evidence
-description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
+description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Load after verify-submit when a criterion is observable at runtime. Also use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
 ---
 
 # Submit evidence from your own run
@@ -28,7 +28,7 @@ Before running an `aviator` command you haven't used this session, read its `--h
 
 A submission **replaces the review's whole plan, Aviator's own scenarios included**. From then on the review's scenarios are the ones you submit; Aviator won't generate or run its own.
 
-- **A draft review, or one Verify has never run:** nothing to lose. Go on.
+- **A review Verify has never run:** see what its preview can do before deciding. `preview_config_name` in `aviator show r/<n> --json` says whether it has one, and the repo's Verify setup says how it boots and what data and services it has. Leave it to Verify only when that preview can show each runtime criterion, and tell the user. Otherwise, or when the user asked for local evidence, go on.
 - **A review Verify already ran:** read what it did with `aviator scenarios r/<n> --json`, and compare each criterion against the evidence its scenarios captured, not just the verdict. A verdict can pass on a criterion no scenario looked at; its `evidence_ids` show what it cited.
   - Where the hosted evidence is good for every criterion, don't submit. Tell the user it's covered.
   - Where it missed something, submitting is the fix, but you now own every criterion the hosted run covered too. Tell the user which hosted scenarios the submission will replace.
@@ -52,6 +52,8 @@ A criterion observable at runtime (a page shows something, an endpoint answers s
 
 For each runtime criterion, the evaluator needs to see the claim in a file. A criterion about a change wants the before and the after; one that says something is refused wants the refusal and the state that shows nothing happened. If the real behavior can't be produced locally and you fall back to a stub or test output, say so in the step text.
 
+Cover the states the change can land in, not just the ones it was written for. For each input the changed code reads or branches on (a status enum, a nullable field, an empty list, a flag, an older backend), list every value it can take, from the schema or the type rather than from memory. Capture each value the change could meet, including the ones it should leave alone: for something shown conditionally, capture where it appears and where it must not. A value you leave out is a call to name in the plan. When a state shows behavior no criterion speaks to, tell the user before submitting.
+
 Group criteria one flow can show into one scenario. Each gets a one-line summary, which the review shows as the scenario's title, and the steps a tester would follow.
 
 Tell the user the plan in a few lines. Wait for their go-ahead only when it needs their call: data you'd create, anything that reaches past their local app.
@@ -62,9 +64,11 @@ Run the app the way the repo documents. If nothing says how, ask. Stop anything 
 
 Verify accepts these evidence types: `screenshot`, `dom_snapshot`, `console_log`, `api_response`, `network_request`, `client_storage`. A command capture shows the command, its output and its exit code. A new commit means capturing again, so keep track of what you ran.
 
+**Capture the bigger picture as well as the detail.** Evidence shows where a change sits, not only the change. For a UI change, that means the full page it's on, alongside any close-ups.
+
 Keep the files in `/tmp`, in a directory for the review such as `/tmp/evidence-r<n>/`, never in the repo. Leave them there after submitting, since a resubmission reuses files that haven't changed.
 
-**Evidence is never made, only captured.** Never write a file by hand, edit a screenshot, or reuse a capture from another commit. A capture holds only what the change produced: nothing you put on the page before capturing it, either. When there's no app page to show the output (rendered markdown, an email, a CLI result) and you build one, it holds that output and nothing else, with no captions, frames, overlays or annotations. What a screenshot can't show, like a link's target or a hidden field, goes in its own capture (`dom_snapshot`, `api_response`), and the label points there. If a step shows the change not doing what a criterion says, stop and tell the user: it's either a bug to fix, or a criterion to change through `verify-submit`. Never drop the step that failed.
+**Evidence is never made, only captured.** Never write a file by hand, edit a screenshot, or reuse a capture from another commit. A capture holds only what the running app produced: nothing you put on the page before capturing it. When there's no app page to show the output (rendered markdown, an email, a CLI result) and you build one, it holds that output and nothing else, with no captions, frames, overlays or annotations. What a screenshot can't show, like a link's target or a hidden field, goes in its own capture (`dom_snapshot`, `api_response`), and the label points there. If a step shows the change not doing what a criterion says, stop and tell the user: it's either a bug to fix, or a criterion to change through `verify-submit`. Never drop the step that failed.
 
 **What you capture is shared** with anyone who can see the review. Keep secrets, auth headers and personal data out of it. If one turns up in a file, capture again without it rather than editing the file.
 
@@ -105,7 +109,7 @@ Read the [manifest reference](https://docs.aviator.co/verify/how-to-guides/submi
 
 ## 7. Submit
 
-Submitting uploads the files and starts a run, so get a sign-off. Summarize in a few lines: the commit, the scenarios and the criteria they cover, any caveats a reviewer should know (stubs, test output, data you set up), and the criteria left to the code scan. Ask "Submit this?" and submit on an explicit yes.
+Submitting uploads the files and starts a run, so get a sign-off. Summarize in a few lines: the commit, the scenarios and the criteria they cover, any caveats a reviewer should know (stubs, test output, data you set up), and the criteria left to the code scan. Say that the submission replaces Verify's own scenarios for the review and has to be captured again after each push. Ask "Submit this?" and submit on an explicit yes.
 
 ```bash
 aviator evidence submit r/<n> <manifest> --json
