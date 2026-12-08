@@ -121,7 +121,7 @@ The command exits non-zero when any file didn't make it, and `files` gives each 
 
 `started_run_id` set means a run was created for the commit. It can sit `deferred` while Verify selects the commit's invariants, usually under a minute, and then starts on its own. For the results, load `verify-submit` and follow its step 8. Check that each runtime verdict rests on your evidence, not only that it passed. A runtime criterion that passed citing none of your files in its `evidence_ids` was judged from code, so say so.
 
-No run started means the PR's head isn't the captured commit yet, no PR is linked to the review yet, or not every file is in. `aviator results r/<n> --json` shows which. It can also mean the workspace's verification is off (out of credits, or turned off by an admin): the evidence stays on the review for its readers, and nothing failed. Say the review is ready and share its link, as `verify-submit` step 8 describes.
+No run started means the PR's head isn't the captured commit yet, no PR is linked to the review yet, or not every file is in. `aviator results r/<n> --json` shows which. It can also mean the workspace's verification is off (its credits are used up, or an admin turned it off). Confirm that before saying so: the PR's head commit then has a "Review ready, not verified" check (`gh pr checks <pr>`). Without one, report that no run started and the cause is unknown. When verification is off, the evidence stays on the review for its readers, and nothing failed. Say the review is ready and share its link, as `verify-submit` step 8 describes for a refused run when verification is off.
 
 ## Keeping the evidence current
 
