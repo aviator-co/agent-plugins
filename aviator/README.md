@@ -43,8 +43,9 @@ Ask in plain words:
 - "record the decisions behind this PR"
 - "what's been decided on this PR?"
 - "we don't have a preview for this, I'll run it locally and submit the evidence"
+- "add a before and after to this review"
 
-Or run a skill directly with `/aviator:verify-submit`, `/aviator:decisions` or `/aviator:verify-evidence`.
+Or run a skill directly with `/aviator:verify-submit`, `/aviator:decisions`, `/aviator:verify-evidence` or `/aviator:specbits`.
 
 ## What you get
 
@@ -55,6 +56,10 @@ As the PR changes, it updates the criteria on the existing session. When a Verif
 **decisions** pulls the decisions out of your session (what was chosen and why, the risks accepted, the bugs fixed, the questions answered) and shows you the drafts. Once you confirm, it records them on each PR's Verify session, credited to you or to the agent that made each call, so reviewers can see why the code looks the way it does. Anyone with access to the session can read them, and they can't be deleted. verify-submit shows you the drafts alongside the acceptance criteria, and you can run it yourself after more work. When you review someone else's PR, it reads what's already been decided, so your agent checks those calls against the code instead of raising them again.
 
 **verify-evidence** is for changes Verify can't run in a preview. It works out what would prove each criterion, runs the change the way your repo documents, and captures what each step showed: screenshots, page markup, console output, API responses. It asks before running anything that creates data or reaches past your local app, and summarizes what it'll submit before anything uploads. Verify judges the criteria from that evidence, and after each new commit it waits for evidence from that commit. Every file is a real capture from the run, never written or edited, since your reviewers see it as what the change did.
+
+**specbits** shows a reviewer what the change looks like, in the review's Overview, where the intent, the diff and the decisions don't already make it clear: a before and after of what the system does, a changed data shape, a flow between services, the strings a user now sees. It writes them as a short table, a few sentences or a Mermaid diagram, with links into the PR's diff, and shows them to you before submitting. verify-submit loads it after it creates or refreshes a session.
+
+Teams can say what they want to see for their code in guidance files: markdown with a `category`, optional `paths` globs, and a sentence or two of prose. They go in `.aviator/specbits/`, or next to the code as `<name>.specbits.md`. The skill reads the ones that apply to the files a PR changes.
 
 ## Requirements
 
@@ -83,7 +88,7 @@ export AVIATOR_API_HOST=https://aviator.your-company.com
 The plugin contains only skills: no hooks, MCP servers, or scripts. The agent hooks above are separate, written into your agent's settings by `aviator init`. The skills have your agent run `aviator`, `gh`, and `git`, the CLIs you installed and signed in to yourself.
 
 - **Locally:** reads your branch's diff and changed files, and can write the criteria list to a file for the `aviator` CLI to read. verify-evidence also runs your app the way your repo documents and saves its captures under `/tmp`.
-- **To Aviator** (`api.aviator.co`, or your `AVIATOR_API_HOST`), through the `aviator` CLI: the intent, the acceptance criteria, the decisions you confirm (their text, plus the model, harness and skills behind the agent's calls), the evidence files and manifest you approve, and the repository and branches they apply to. It reads back session status and Verify results.
+- **To Aviator** (`api.aviator.co`, or your `AVIATOR_API_HOST`), through the `aviator` CLI: the intent, the acceptance criteria, the decisions you confirm (their text, plus the model, harness and skills behind the agent's calls), the evidence files and manifest you approve, the specbits you approve, and the repository and branches they apply to. It reads back session status and Verify results.
 - **To GitHub**, through `gh` or `av`: reads pull request bases and descriptions, and adds the `Review:` line to the top of the description of the PR for this work.
 
 The CLIs use the logins you gave them. The plugin never reads or passes on tokens, and sends nothing anywhere else.
