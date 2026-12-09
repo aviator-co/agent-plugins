@@ -47,7 +47,13 @@ claude --plugin-dir ./agent-plugins
 
 ### Codex
 
-verify-submit also works in Codex. Install the `aviator/skills/verify-submit` folder as a [Codex skill](https://developers.openai.com/codex/skills/), set up the hooks with `aviator init --agents codex`, then run `/hooks` in Codex and trust the Aviator hook. Nothing fires until you do.
+```
+codex plugin marketplace add aviator-co/agent-plugins
+codex plugin add aviator@aviator-plugins
+codex plugin add av-cli@aviator-plugins
+```
+
+Start a new Codex session to pick up the skills. For the aviator plugin, set up the hooks with `aviator init --agents codex`, then run `/hooks` in Codex and trust the Aviator hook. Nothing fires until you do.
 
 ### Other agents
 
