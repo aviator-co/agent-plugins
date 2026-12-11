@@ -23,7 +23,12 @@ Before any `aviator verify` submit or `aviator verify add`, before opening a PR 
 
 1. Find the PR below: the base branch (`gh pr view <n> --json baseRefName`, or `av tree` for a branch without a PR) and its PR. For a PR that already exists, also find the user's PRs above it (`gh pr list --base <branch>`, repeated up the stack).
 2. Look up each of those PRs' session and `state` (Stacked Verify, below).
-3. If the PR below is in a session that can take this PR (`draft`, `active`, or null on a regular review, under 10 PRs, not submitted with `--external-evidence`), ask once, with a recommendation: "This builds on #<parent>, which is in r/<n>. Add it there, or start a new review?" If its session can't take it (archived, not a Verify review, external evidence, or full), say so and start a new review (Stacked Verify). If the PR below has no session, or there are PRs above, propose one grouping for those PRs (Group the PRs) and ask once. Ask it as its own message and wait for the answer before writing intent or AC. Skip it only if the user already chose for this PR or group; don't ask again after they do.
+3. Ask once where this PR goes, with a recommendation:
+   - The PR below is in a session that can take this PR (the states under Group the PRs): "This builds on #<parent>, which is in r/<n>. Add it there, or start a new review?"
+   - Its session can't take it: say so and start a new review.
+   - The PR below has no session, or there are PRs above: propose one grouping for those PRs (Group the PRs).
+
+Ask it as its own message and wait for the answer before writing intent or AC. Skip it only if the user already chose for this PR or group; don't ask again after they do.
 
 With no PR below or above, submit as usual.
 
@@ -80,8 +85,6 @@ One session (a "review" in the CLI) can hold several consecutive PRs of a stack,
 
 ### Group the PRs
 
-First run `aviator verify add --help`. If it doesn't list `--expected-version`, the CLI has no stacked commands (an older one prints `verify`'s help instead of failing): tell the user, and give each PR its own session. `--draft` is hidden from the help but works.
-
 Before the first submit, go up the stack from the bottom. Each PR goes in the session of the PR below it, unless one of these holds, which starts a new session:
 
 - It's a different change: one intent wouldn't describe it and the PRs below.
@@ -95,20 +98,35 @@ Scope a session's intent and AC to its own PRs: the diff from its lowest PR's ba
 
 Start a session as a draft (Run it, below) if it will hold more than one PR; ask if you can't tell. One that will hold a single PR is a normal submit (Step 5).
 
-When a PR builds on another PR, look up the session below before submitting: `aviator sessions --repo <owner/repo> --pr <parent PR> --json`, or `--branch <parent branch>` before it has a PR. Then read `state` in `aviator show r/<n> --json`:
+When a PR builds on another PR, look up the session below before submitting: `aviator sessions --repo <owner/repo> --pr <parent PR> --json`, or `--branch <parent branch>` before it has a PR. Then read `state` in `aviator show r/<n> --json`.
 
-- No session: if the parent is the user's own, group it too, as above. Otherwise start a new session.
-- `draft`, `active` (ready) or null (a regular review, submitted without `--draft`): unless it's full or not the user's own, always ask before submitting, "This PR builds on #<parent>, which is in r/<n>. Add it there, or start a new review?", and recommend one using the rules above. For `active` or null, also say that adding cancels its running verification and holds every PR's check until it runs again. For null, also say that adding turns r/<n> into a ready review that holds a stack. Skip the question only if the user already chose for this PR.
-- Archived: `state` is `archived`, but null for an archived regular review. So on null, check before asking: r/<n> is archived if `aviator sessions --repo <owner/repo> --pr <parent PR> --status active --json` doesn't list it. An archived review can't take this PR: say so and start a new session, as a draft if more PRs will join it, or with `add --new` if all its PRs are already open.
-- Not a Verify review: a runbook's `state` is null too, and `add` refuses it, saying it isn't a Verify session. Say so and start a new session.
-- Submitted with `--external-evidence`, whatever the state: start a new session.
+No session: if the parent is the user's own, group it too, as above. Otherwise start a new session.
+
+These can take the PR, unless the session is full, not the user's own, or was submitted with `--external-evidence`. Always ask first (Before any submit or PR, step 3), recommend one using the rules above, and say what adding does:
+
+- `draft`: nothing to warn about.
+- `active` (ready): adding cancels its running verification and holds every PR's check until it runs again.
+- null on a regular review (submitted without `--draft`): the same as `active`, and r/<n> becomes a ready review that holds a stack.
+
+These can't. Say so and start a new session, as a draft if more PRs will join it, or with `add --new` if all its PRs are already open:
+
+- Archived: `state` is `archived`, or null for an archived regular review. On null, check before asking: it's archived if `aviator sessions --repo <owner/repo> --pr <parent PR> --status active --json` doesn't list r/<n>.
+- Not a Verify review: a runbook's `state` is null too, and `add` refuses it, saying it isn't a Verify session.
+- Submitted with `--external-evidence`, whatever the state.
 
 ### Run it
 
 These steps are for one session that holds several PRs; repeat them for each.
 
-1. Submit its lowest PR's branch with `aviator verify --draft --working-branch <lowest-pr-branch> ...` (Step 5), then open that PR. A draft holds PRs and AC but never runs. Right after the submit, `state` in `aviator show r/<n> --json` must be `draft`. If it isn't, r/<n> isn't the draft these steps need and it now holds that branch, so stop and tell the user both. Once the draft exists, ignore hook reminders to run verify-submit for the branches that will join it: they have no session of their own and join with `add`.
-2. For each PR that joins it: read the session's intent, AC and version with `aviator show r/<n> --json`. Rewrite the **full** AC list for every PR in it so far, fixing conflicts, duplicates and refinements against the new diff, and the intent to cover every PR so far: the earlier intent plus what the new PR contributes. Then run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry. A ready or regular review has no `ready` step after an add, so show the user the new intent and full AC and wait for an explicit yes before `add`, then propose a run. The `Review:` line alone doesn't add a PR to a ready review, or a second PR to a regular one.
+1. Submit its lowest PR's branch with `aviator verify --draft --working-branch <lowest-pr-branch> ...` (Step 5; `--draft` is hidden from the help but works), then open that PR. A draft holds PRs and AC but never runs.
+   - Right after the submit, `state` in `aviator show r/<n> --json` must be `draft`. If it isn't, r/<n> isn't the draft these steps need and it now holds that branch, so stop and tell the user both.
+   - Once the draft exists, ignore hook reminders to run verify-submit for the branches that will join it: they have no session of their own and join with `add`.
+2. For each PR that joins it:
+   - Read the session's intent, AC and version with `aviator show r/<n> --json`.
+   - Rewrite the **full** AC list for every PR in it so far, fixing conflicts, duplicates and refinements against the new diff. Rewrite the intent to cover every PR so far: the earlier intent plus what the new PR contributes.
+   - A ready or regular review has no `ready` step after an add, so show the user the new intent and full AC and wait for an explicit yes before `add`, then propose a run.
+   - Run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry.
+   - The `Review:` line alone doesn't add a PR to a ready review, or a second PR to a regular one.
 3. Show the user the PRs, the combined intent and the full AC, and wait for an explicit yes before running `aviator verify ready r/<n>`. If the user just approved that exact list, intent and AC, ask only for the yes to mark it ready. It starts no run; Verify runs on the session's top PR when a PR in it is marked ready for review, approved, or queued.
 4. A member PR closed without merging stays in the session and blocks it: nothing runs until the PR is reopened or removed. To drop it, restack the PRs above it, then remove it with `aviator verify remove` (as in the split, below), passing the AC and intent for the PRs left. Before running it, show the user that new intent and full AC and wait for an explicit yes, exactly as for a split; the user asking to remove the PR is not approval of the new intent and AC. Confirm even when the intent and AC stay the same, so the user always sees what the review will check afterwards. After the remove, delete the `Review: <url>` line (and the blank line after it) from each removed PR's body, leaving the rest exactly as it was: a stale line points at a review the PR left, and editing that body later would add it back to a draft.
 5. To split a session, decide which PRs stay in r/<n> and which move to a new review; either side can be the bottom or the top. The group whose changes r/<n>'s intent and most of its AC and decisions are about keeps r/<n>, since its decisions and run history stay there; if that's close or unclear, ask the user which group keeps it, naming both, instead of guessing. Write a fresh intent and full AC for each group, the way you would for a new submit, from that group's own diffs, with r/<n>'s current AC (`aviator show r/<n>`) as the reference: keep what still holds for the group, drop what only the other group's PRs do, and add what the group's PRs need that the old list missed. Show the user both groups with each one's intent and full AC, and wait for an explicit yes to that exact text. This approval is mandatory and separate: the user picking which PRs stay, or asking for the split, is not approval of the intent and AC. Never run `remove` or `add --new` until the user has seen both groups' intent and AC and said yes; if they change either, show it again and re-ask. Then:
@@ -120,7 +138,8 @@ A `ready`, `add`, `remove` or split changes what a review covers without a push.
 
 What the server allows, so you never suggest what it will refuse:
 - A PR is in at most one review. A PR already in r/<m> can't join another review; it leaves only through `remove` from r/<m>.
-- `add` works on a draft, a ready or a regular review, and makes a regular one ready. `ready`, `draft` and `remove` refuse a regular review. Adding to a ready or regular review starts no run: it cancels the review's running verification and holds every PR's check until you run it again with `aviator verify r/<n>`.
+- `add` works on a draft, a ready or a regular review, and makes a regular one ready. It starts no run: run a ready review again with `aviator verify r/<n>`.
+- `ready`, `draft` and `remove` refuse a regular review.
 - `aviator verify draft r/<n>` moves a ready review back to draft, e.g. to regroup it before it runs; mark it ready again with `aviator verify ready r/<n>`. A running verification finishes and the checks stay.
 - A review holds one chain: each PR's base is the PR below it and its branch contains that PR's head. Two PRs on the same parent can't share a review.
 - `remove` keeps at least one PR, and the PRs left must still form one restacked chain. There is no command to close or delete a review.
