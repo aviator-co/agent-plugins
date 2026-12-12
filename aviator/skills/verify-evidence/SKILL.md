@@ -1,6 +1,6 @@
 ---
 name: verify-evidence
-description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Load after verify-submit when a criterion is observable at runtime. Also use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
+description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Load from verify-submit, which settles preview or local evidence before it submits. Also use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
 ---
 
 # Submit evidence from your own run
@@ -42,7 +42,7 @@ Evidence is bound to one full commit SHA, and a run judges from it only when the
 - **The tree is clean.** With uncommitted changes, what you capture describes no commit. Tell the user and wait until the change is committed.
 - **Capture the commit the PR will have.** `git rev-parse HEAD` is the SHA. If it isn't pushed yet, submitting stores the evidence but starts no run. Pushing is the user's call.
 - **The running app is that commit.** A server left running from earlier, or a binary built before the last change, shows you some other commit.
-- **In a stack, finish the code first.** Every push that changes this PR's head, including a rebase, means capturing again.
+- **Finish the code first,** including any review of it still in progress and the rest of a stack below it. Every push that changes this PR's head, including a rebase, means capturing again.
 
 ## 4. Plan what proves each criterion
 
@@ -56,6 +56,10 @@ Cover the states the change can land in, not just the ones it was written for. F
 
 Group criteria one flow can show into one scenario. Each gets a one-line summary, which the review shows as the scenario's title, and the steps a tester would follow.
 
+Plan within the manifest limits in step 6: 20 screenshots go fast across viewports and themes.
+
+Setting up data or state the local environment can't produce on its own (rows, a queued task, a service's response) is fine, through the app's own interfaces where they exist. Say what you set up in the step text.
+
 Tell the user the plan in a few lines. Wait for their go-ahead only when it needs their call: data you'd create, anything that reaches past their local app.
 
 ## 5. Capture
@@ -66,7 +70,7 @@ Verify accepts these evidence types: `screenshot`, `dom_snapshot`, `console_log`
 
 **Capture the bigger picture as well as the detail.** Evidence shows where a change sits, not only the change. For a UI change, that means the full page it's on, alongside any close-ups.
 
-Keep the files in `/tmp`, in a directory for the review such as `/tmp/evidence-r<n>/`, never in the repo. Leave them there after submitting, since a resubmission reuses files that haven't changed.
+Keep the files outside the repo, in `/tmp` or your session's scratch directory, in a directory for the review such as `evidence-r<n>/`. Leave them there after submitting, since a resubmission reuses files that haven't changed.
 
 **Evidence is never made, only captured.** Never write a file by hand, edit a screenshot, or reuse a capture from another commit. A capture holds only what the running app produced: nothing you put on the page before capturing it. When there's no app page to show the output (rendered markdown, an email, a CLI result) and you build one, it holds that output and nothing else, with no captions, frames, overlays or annotations. What a screenshot can't show, like a link's target or a hidden field, goes in its own capture (`dom_snapshot`, `api_response`), and the label points there. If a step shows the change not doing what a criterion says, stop and tell the user: it's either a bug to fix, or a criterion to change through `verify-submit`. Never drop the step that failed.
 
@@ -109,7 +113,9 @@ Read the [manifest reference](https://docs.aviator.co/verify/how-to-guides/submi
 
 ## 7. Submit
 
-Submitting uploads the files and starts a run, so get a sign-off. Summarize in a few lines: the commit, the scenarios and the criteria they cover, any caveats a reviewer should know (stubs, test output, data you set up), and the criteria left to the code scan. Say that the submission replaces Verify's own scenarios for the review and has to be captured again after each push. Ask "Submit this?" and submit on an explicit yes.
+Submitting uploads the files and starts a run, so get a sign-off. Summarize in a few lines: the commit, the scenarios and the criteria they cover, any caveats a reviewer should know (stubs, test output, data you set up), and the criteria left to the code scan. Say that the submission replaces Verify's own scenarios for the review and has to be captured again after each push. Ask "Submit this?" and submit on an explicit yes, unless the user's standing instructions say to submit without asking.
+
+Before that, look at each file against its label: a screenshot that doesn't show what the label claims is worse than none.
 
 ```bash
 aviator evidence submit r/<n> <manifest> --json
