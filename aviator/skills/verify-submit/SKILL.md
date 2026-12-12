@@ -169,12 +169,13 @@ Read [references/acceptance-criteria.md](references/acceptance-criteria.md) befo
 
 ## Step 4: Review with the user
 
-Show four things and get one sign-off:
+Show five things and get one sign-off:
 
 1. **The intent**, for grounding.
 2. **The Acceptance Criteria**, through the loop below.
 3. **Callouts** — what the rulebook says to flag. Only what's genuinely open; don't re-litigate what the session already settled.
 4. **The decisions** from Step 1, as drafts. Load the `decisions` skill and draft them through its step 5, then show them in its preview form. A branch with no session yet is expected here.
+5. **How the runtime criteria get checked:** Verify's preview, or a local run whose evidence the user submits. See below. Skip it when no criterion is observable at runtime.
 
 The intent, AC and any scenario guidance are everything Verify receives; callouts stay in the conversation, and the decisions go on the session for reviewers.
 
@@ -186,6 +187,17 @@ The AC review loop:
 - **Apply the feedback** — add, remove, tighten, split, or move a criterion to the session it belongs on. Re-show, call out what changed, ask again.
 - **Repeat until the user explicitly confirms.** "Yes" or "go ahead" is enough. Never submit on silence or an implied yes.
 - **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. This covers the first submission only; later changes need a user (Step 8).
+
+### Preview or local evidence
+
+Settle this per session before submitting; local means submitting with `--external-evidence`. If the user has a standing preference, follow it. Otherwise recommend one and ask, or take your recommendation and say so when their instructions skip this sign-off.
+
+For now it's one or the other per session: with local evidence, Verify runs no preview at all, so runtime criteria the evidence doesn't cover are judged from code. Say so when you recommend local.
+
+- **Verify's preview:** recommend it when the repo has one and it can show each runtime criterion. A repo with a preview has its Verify skill in `.aviator/verify/skills/` (or a `preview` block in `.aviator/verify.yml`), and that skill says what the preview can reach.
+- **A local run:** recommend it when there's no sign of a preview, which is common while a team is onboarding, or the preview can't produce what a criterion needs (data, credentials, a service). Check it can run locally: the repo says how to start what the change touches, and what the criteria need is there. If it can't, say so, and with no preview either, the runtime criteria are judged from code.
+
+Load the `verify-evidence` skill before asking, if it isn't loaded yet; its step 2 covers what a submission replaces.
 
 ## Step 5: Submit
 
@@ -213,7 +225,7 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 - `--working-branch` **(required here)** — this session's lowest PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
 - `--scenario-guidance` (optional): how to check this at runtime when Verify can't work it out, such as which seeded user to log in as. This is the only chance to set it.
-- `--external-evidence` (optional): when Verify can't run the change itself, such as a repo with no preview environment, and the user will run it and submit what they saw. The review is created as a draft that runs nothing until the evidence is in. Load the `verify-evidence` skill next.
+- `--external-evidence`: when Step 4 settled on a local run. The review is created as a draft that runs nothing until the evidence is in. To switch it to Verify's preview later, run `aviator verify ready r/<n>`, then `aviator verify r/<n>`.
 
 ```bash
 aviator verify \
@@ -269,7 +281,7 @@ Last, record the decisions the user confirmed in Step 4 through the `decisions` 
 
 ### Evidence from a local run
 
-When a criterion is observable at runtime, load the `verify-evidence` skill for the session next and follow it. It captures a local run of the change and gets the user's sign-off before it uploads anything.
+For a session submitted with `--external-evidence`, follow the `verify-evidence` skill from its step 3 once the code has settled, including any review of it still in progress, since every new head means capturing again.
 
 ### Specbits for the review's Overview
 
@@ -292,7 +304,7 @@ Work moved between PRs in different sessions means **both** sessions need editin
 
 Never submit `aviator verify` again to refresh AC, since that creates a second session. Use `aviator edit`. An edit doesn't start a run (Step 8).
 
-A new commit also outdates submitted evidence. When the review has a local submission, load `verify-evidence` to capture again for the new head. When it has none, load it as Step 6 does, unless the user already passed on local evidence for this review.
+A new commit also outdates submitted evidence. When the review takes local evidence (submitted with `--external-evidence` and not switched to the preview), load `verify-evidence` to capture again for the new head.
 
 Load `specbits` for the session again too, once the new head is pushed, whether or not the criteria changed.
 
