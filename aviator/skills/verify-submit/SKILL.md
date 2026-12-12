@@ -131,7 +131,7 @@ These steps are for one session that holds several PRs; repeat them for each.
 4. A member PR closed without merging stays in the session and blocks it: nothing runs until the PR is reopened or removed. To drop it, restack the PRs above it, then remove it with `aviator verify remove` (as in the split, below), passing the AC and intent for the PRs left. Before running it, show the user that new intent and full AC and wait for an explicit yes, exactly as for a split; the user asking to remove the PR is not approval of the new intent and AC. Confirm even when the intent and AC stay the same, so the user always sees what the review will check afterwards. After the remove, delete the `Review: <url>` line (and the blank line after it) from each removed PR's body, leaving the rest exactly as it was: a stale line points at a review the PR left, and editing that body later would add it back to a draft.
 5. To split a session, decide which PRs stay in r/<n> and which move to a new review; either side can be the bottom or the top. The group whose changes r/<n>'s intent and most of its AC and decisions are about keeps r/<n>, since its decisions and run history stay there; if that's close or unclear, ask the user which group keeps it, naming both, instead of guessing. Write a fresh intent and full AC for each group, the way you would for a new submit, from that group's own diffs, with r/<n>'s current AC (`aviator show r/<n>`) as the reference: keep what still holds for the group, drop what only the other group's PRs do, and add what the group's PRs need that the old list missed. Show the user both groups with each one's intent and full AC, and wait for an explicit yes to that exact text. This approval is mandatory and separate: the user picking which PRs stay, or asking for the split, is not approval of the intent and AC. Never run `remove` or `add --new` until the user has seen both groups' intent and AC and said yes; if they change either, show it again and re-ask. Then:
    - `aviator verify remove r/<n> --pr <number> [--pr <number>] --intent "<intent for the PRs that stay>" --criteria-file <their full AC> --expected-version <version>`. Run it yourself once the user said yes above; it asks nothing. The removed PRs' checks stay pending.
-   - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" --criteria-file <their full AC> --from r/<n>`. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
+   - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" --title "<their title>" --criteria-file <their full AC> --from r/<n>`, then retitle r/<n> for the PRs that stay with `aviator edit r/<n> --title "..."`. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
    Decisions stay on r/<n>. Point each moved PR's `Review:` line at r/<m>.
 
 A `ready`, `add`, `remove` or split changes what a review covers without a push. After any of them, load the `specbits` skill for each review it changed, so a review doesn't keep specbits about PRs it no longer holds and a new review doesn't go without.
@@ -163,6 +163,10 @@ Good:
 Bad:
 > Add `RateLimiter` middleware in `api/middleware.py`, wire a Redis token bucket keyed by client ID, decrement in `before_request`...
 
+### The title
+
+`--title`: under 60 characters, written like a PR title, naming the whole change ("Rate-limit the public API"). A review with one PR shows that PR's title instead. A review with several PRs keeps whatever title it has, through intent edits and added or removed PRs; without one it shows its first PR's title, or its whole intent when it was created with no PR, so always send one when creating a review. Set it when the review is created (`aviator verify`, `aviator verify add --new`), and change it with `aviator edit r/<n> --title "..."` only when what the review is about changes: a split, or added PRs that widen its scope. Rewording the intent or editing criteria keeps the title. If `aviator verify --help` doesn't list `--title`, the CLI is too old for it: leave it out.
+
 ### The Acceptance Criteria
 
 Read [references/acceptance-criteria.md](references/acceptance-criteria.md) before writing or reviewing any AC, and follow it.
@@ -171,7 +175,7 @@ Read [references/acceptance-criteria.md](references/acceptance-criteria.md) befo
 
 Show four things and get one sign-off:
 
-1. **The intent**, for grounding.
+1. **The intent and title**, for grounding.
 2. **The Acceptance Criteria**, through the loop below.
 3. **Callouts** — what the rulebook says to flag. Only what's genuinely open; don't re-litigate what the session already settled.
 4. **The decisions** from Step 1, as drafts. Load the `decisions` skill and draft them through its step 5, then show them in its preview form. A branch with no session yet is expected here.
@@ -209,6 +213,7 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 ### The invocation
 
 - `--intent` **(required)** — this session's confirmed intent.
+- `--title` — this session's confirmed title (Step 3).
 - `--criteria` / `--criteria-file` **(required)** — this session's confirmed AC, which Verify seeds its structured criteria set from. Mutually exclusive; `--criteria` repeats, but past 2–3 criteria use `--criteria-file` (one per line) to dodge shell quoting.
 - `--working-branch` **(required here)** — this session's lowest PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
@@ -219,6 +224,7 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 aviator verify \
   --repo acme/web \
   --intent "Gate the new banner behind the beta flag" \
+  --title "Gate the banner behind the beta flag" \
   --criteria-file /path/to/criteria.txt \
   --working-branch feature/banner
 ```
@@ -286,7 +292,7 @@ After any meaningful change on a branch, pushed or still local (a changed contra
 3. **Compare the AC against that session's current diff** — its own PRs' contribution, from its lowest PR's base branch to its top PR. An AC no longer matching the code, or an intent or scope the AC no longer reflect, means stale. Code doing something the AC don't mention isn't stale on its own.
 4. **Replace them:** `aviator edit r/<n> --expected-version <version> --criteria-file <path>`. The edit **replaces the entire list**, so the file must hold the COMPLETE new list including unchanged items, in order — add, update, remove and reorder in one atomic edit. On a 409 stale-version error someone else changed the session: re-read the version and retry, since a stale edit writes nothing.
 5. **Hold the Step 3 quality bar**, and confirm the new list with the user before editing.
-6. **Refresh the intent too when the scope shifted:** `aviator edit r/<n> --intent "..."`. An intent edit needs no version and can go in the same call as the criteria.
+6. **Refresh the intent too when the scope shifted:** `aviator edit r/<n> --intent "..."`. An intent edit needs no version and can go in the same call as the criteria. Pass `--title` as well only when what the review is about changed (Step 3).
 
 Work moved between PRs in different sessions means **both** sessions need editing.
 
