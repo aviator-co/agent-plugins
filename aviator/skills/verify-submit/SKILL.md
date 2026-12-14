@@ -124,15 +124,15 @@ These steps are for one session that holds several PRs; repeat them for each.
 2. For each PR that joins it:
    - Read the session's intent, AC and version with `aviator show r/<n> --json`.
    - Rewrite the **full** AC list for every PR in it so far, fixing conflicts, duplicates and refinements against the new diff. Rewrite the intent to cover every PR so far: the earlier intent plus what the new PR contributes.
-   - Read the review's current title (`aviator show r/<n> --json` gives `title`; missing or null from an older CLI or server, so then show it as unknown) and check whether it still fits every PR in it; if it doesn't, write a new one (The title, Step 3).
+   - Read the review's current title (`aviator show r/<n> --json` gives `title`; null from a server too old for titles, so then show it as unknown) and check whether it still fits every PR in it; if it doesn't, write a new one (The title, Step 3).
    - A ready or regular review has no `ready` step after an add, so show the user the new intent, the title (the one it keeps, or the new one) and the full AC and wait for an explicit yes before `add`, then propose a run.
-   - Run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" [--title "<new title>"] --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add and `--title` only with a new title. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry.
+   - Run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" [--title "<new title>"] --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add and `--title` with a new title, always including the add that takes a review past one PR. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry.
    - The `Review:` line alone doesn't add a PR to a ready review, or a second PR to a regular one.
 3. Show the user the PRs, the combined intent and the full AC, and wait for an explicit yes before running `aviator verify ready r/<n>`. If the user just approved that exact list, intent and AC, ask only for the yes to mark it ready. It starts no run; Verify runs on the session's top PR when a PR in it is marked ready for review, approved, or queued.
 4. A member PR closed without merging stays in the session and blocks it: nothing runs until the PR is reopened or removed. To drop it, restack the PRs above it, then remove it with `aviator verify remove` (as in the split, below), passing the AC and intent for the PRs left, and `--title` only if the title no longer fits them. Before running it, show the user that new intent, the title (kept or new) and full AC and wait for an explicit yes, exactly as for a split; the user asking to remove the PR is not approval of the new intent and AC. Confirm even when the intent and AC stay the same, so the user always sees what the review will check afterwards. After the remove, delete the `Review: <url>` line (and the blank line after it) from each removed PR's body, leaving the rest exactly as it was: a stale line points at a review the PR left, and editing that body later would add it back to a draft.
 5. To split a session, decide which PRs stay in r/<n> and which move to a new review; either side can be the bottom or the top. The group whose changes r/<n>'s intent and most of its AC and decisions are about keeps r/<n>, since its decisions and run history stay there; if that's close or unclear, ask the user which group keeps it, naming both, instead of guessing. Write a fresh intent and full AC for each group, the way you would for a new submit, and a title for the moved group (and a new one for r/<n> if its title no longer fits the PRs that stay), from that group's own diffs, with r/<n>'s current AC (`aviator show r/<n>`) as the reference: keep what still holds for the group, drop what only the other group's PRs do, and add what the group's PRs need that the old list missed. Show the user both groups with each one's title, intent and full AC, and wait for an explicit yes to that exact text. This approval is mandatory and separate: the user picking which PRs stay, or asking for the split, is not approval of the intent and AC. Never run `remove` or `add --new` until the user has seen both groups' intent and AC and said yes; if they change either, show it again and re-ask. Then:
    - `aviator verify remove r/<n> --pr <number> [--pr <number>] --intent "<intent for the PRs that stay>" [--title "<their new title>"] --criteria-file <their full AC> --expected-version <version>`, with `--title` only when r/<n> gets a new one. Run it yourself once the user said yes above; it asks nothing. The removed PRs' checks stay pending.
-   - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" --title "<their title>" --criteria-file <their full AC> --from r/<n>`. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
+   - Right after, `aviator verify add --new --repo <owner/repo> --pr <number> [--pr <number>] --intent "<intent for the moved PRs>" [--title "<their title>"] --criteria-file <their full AC> --from r/<n>`. Pass `--title` only when the moved group holds several PRs. The new review is already ready, so there's no `ready` step; it starts no run, so run it with `aviator verify r/<m>`.
    Decisions stay on r/<n>. Point each moved PR's `Review:` line at r/<m>.
 
 A `ready`, `add`, `remove` or split changes what a review covers without a push. After any of them, load the `specbits` skill for each review it changed, so a review doesn't keep specbits about PRs it no longer holds and a new review doesn't go without.
@@ -148,7 +148,7 @@ What the server allows, so you never suggest what it will refuse:
 
 When an add, remove or split can't work as asked, say why in one or two sentences, name the review the PR already belongs to if any, and stop. Don't propose rebasing, retargeting or moving PRs to make it fit unless the user asks to restructure the stack. Never rewrite the branch of a PR that is in a ready review. If there are real alternatives, give at most two and recommend one.
 
-Create every PR with its own session's `Review: <full review URL>` as its first body line (Step 6). A bare `r/<n>` doesn't link. Linking through the body adds no AC and keeps the old intent, so after a PR links that way, run `aviator edit r/<n> --criteria-file <full AC list> --expected-version <version> --intent "<intent covering all PRs>"`.
+Create every PR with its own session's `Review: <full review URL>` as its first body line (Step 6). A bare `r/<n>` doesn't link. Linking through the body adds no AC and keeps the old intent, so after a PR links that way, run `aviator edit r/<n> --criteria-file <full AC list> --expected-version <version> --intent "<intent covering all PRs>"`. Read the review's title too (`aviator show r/<n> --json`): once it holds several PRs, add `--title "<title>"` to that edit unless a title you sent still fits them, and show the user the title with the intent.
 
 ## Step 3: Write the intent and the Acceptance Criteria
 
@@ -166,7 +166,7 @@ Bad:
 
 ### The title
 
-`--title`: under 60 characters, written like a PR title, naming the whole change ("Rate-limit the public API"). A review keeps the title it was given until a call sends a new one: linking, adding or removing PRs, and editing the intent or criteria never change it. A review created without one is titled after its intent (or, from `add --new` with one PR, that PR's title) and keeps that, so always send one when creating a review (`aviator verify`, `aviator verify add --new`). Send a new one only when what the review is about changes: with the `add` or `remove` that changes it, or alone with `aviator edit r/<n> --title "..."`. Show the user every title with the intent it goes with. If `aviator verify --help` doesn't list `--title`, the CLI is too old for it: leave it out; if the CLI warns that the server didn't save the title, or a title-only `aviator edit` fails with "Provide intent, acceptance_criteria, or preview_config_name.", the server is too old for titles, so carry on without them.
+`--title`: under 60 characters, written like a PR title, naming the whole change ("Rate-limit the public API"). Send one only for a review that holds or will hold several PRs. A review without a sent title is titled after its PR when it holds one, and follows that PR's renames; with several it is titled after its intent, which is too long to read. So leave `--title` off a one-PR review (`aviator verify` for a single PR, `add --new` with one PR), and send one when creating a stacked draft, with the `add` that takes a review past one PR, and on `add --new` with several PRs. A title you send stays through links, adds, removes and intent edits until a call sends a new one, so send a new one only when what the review is about changes: with the `add` or `remove` that changes it, or alone with `aviator edit r/<n> --title "..."`. When a remove or split leaves a review with one PR and a title you sent, send that PR's title with the `remove`. Show the user every title with the intent it goes with. If the CLI warns that the server didn't confirm the title, the server is too old for titles, so carry on without them.
 
 ### The Acceptance Criteria
 
@@ -199,7 +199,7 @@ The AC review loop:
 ### Preflight
 
 - **Installed:** `command -v aviator`. If missing, tell the user to install it and stop — no workarounds: `brew trust aviator-co/tap && brew install aviator-co/tap/aviator` (`brew trust` is required on Homebrew 6+).
-- **Recent enough:** `aviator version` must be 0.0.29 or later, since older releases lack `--scenario-guidance`, `--regenerate-scenarios` and waiving task criteria. If it's older, tell the user to run `brew upgrade aviator-co/tap/aviator`.
+- **Recent enough:** `aviator version` must be 0.0.42 or later, since older releases lack `--title`, `--scenario-guidance`, `--regenerate-scenarios` and waiving task criteria. If it's older, tell the user to run `brew upgrade aviator-co/tap/aviator`.
 - **Signed in:** the user runs `aviator login`, a browser flow storing the session in their OS keychain. On an auth error, tell them to run it rather than working around it.
 
 For anything missing from the user's setup, point them at https://docs.aviator.co/verify/setting-up-your-machine.
@@ -214,7 +214,7 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 ### The invocation
 
 - `--intent` **(required)** — this session's confirmed intent.
-- `--title` — this session's confirmed title (Step 3).
+- `--title` — this session's confirmed title, only when it will hold several PRs, as a stacked draft does (Step 3).
 - `--criteria` / `--criteria-file` **(required)** — this session's confirmed AC, which Verify seeds its structured criteria set from. Mutually exclusive; `--criteria` repeats, but past 2–3 criteria use `--criteria-file` (one per line) to dodge shell quoting.
 - `--working-branch` **(required here)** — this session's lowest PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
@@ -225,7 +225,6 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 aviator verify \
   --repo acme/web \
   --intent "Gate the new banner behind the beta flag" \
-  --title "Gate the banner behind the beta flag" \
   --criteria-file /path/to/criteria.txt \
   --working-branch feature/banner
 ```
