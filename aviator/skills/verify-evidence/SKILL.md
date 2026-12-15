@@ -1,6 +1,6 @@
 ---
 name: verify-evidence
-description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Load after verify-submit when a criterion is observable at runtime. Also use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
+description: "Run a pull request's change yourself, capture what it did, and submit that evidence to Aviator Verify, which judges the acceptance criteria from it instead of running its own preview. Load after verify-submit creates a review with `--external-evidence`. Also use when Verify can't run the change (no preview environment, a case the preview's data or credentials can't produce), when the user wants to submit evidence from their own run, or to recapture and resubmit after a new commit or a verdict the evidence didn't settle."
 ---
 
 # Submit evidence from your own run
@@ -28,7 +28,7 @@ Before running an `aviator` command you haven't used this session, read its `--h
 
 A submission **replaces the review's whole plan, Aviator's own scenarios included**. From then on the review's scenarios are the ones you submit; Aviator won't generate or run its own.
 
-- **A review Verify has never run:** see what its preview can do before deciding. `preview_config_name` in `aviator show r/<n> --json` says whether it has one, and the repo's Verify setup says how it boots and what data and services it has. Leave it to Verify only when that preview can show each runtime criterion, and tell the user. Otherwise, or when the user asked for local evidence, go on.
+- **A review Verify has never run:** if verify-submit settled on local evidence for it, or the repo has no preview, go on. Otherwise see what its preview can do from the repo's preview docs (`.aviator/verify/skills/<preview-name>.md`, falling back to `default.md` when that file is missing): how it boots and what data and services it has. Leave it to Verify unless those docs name something a runtime criterion needs that the preview lacks, and tell the user. Otherwise, or when the user asked for local evidence, go on.
 - **A review Verify already ran:** read what it did with `aviator scenarios r/<n> --json`, and compare each criterion against the evidence its scenarios captured, not just the verdict. A verdict can pass on a criterion no scenario looked at; its `evidence_ids` show what it cited.
   - Where the hosted evidence is good for every criterion, don't submit. Tell the user it's covered.
   - Where it missed something, submitting is the fix, but you now own every criterion the hosted run covered too. Tell the user which hosted scenarios the submission will replace.

@@ -181,6 +181,8 @@ Show four things and get one sign-off:
 3. **Callouts** — what the rulebook says to flag. Only what's genuinely open; don't re-litigate what the session already settled.
 4. **The decisions** from Step 1, as drafts. Load the `decisions` skill and draft them through its step 5, then show them in its preview form. A branch with no session yet is expected here.
 
+Settle where runtime evidence comes from here, before anything runs. Verify's preview covers a criterion observable at runtime unless the repo's preview docs (`.aviator/verify/skills/<preview-name>.md`, falling back to `default.md` when that file is missing) name something the criterion needs that the preview lacks, and neither another preview config (`--preview`) nor `--scenario-guidance` supplies it. Say nothing about the criteria it covers. List each one that needs local evidence in the callouts, with its gap named, and say that local evidence replaces all of Verify's own scenarios, so every runtime criterion then gets captured locally; offer to leave that one to the code scan instead. If the repo has no preview docs, ask the user once whether it has a preview and what it lacks.
+
 The intent, AC and any scenario guidance are everything Verify receives; callouts stay in the conversation, and the decisions go on the session for reviewers.
 
 The AC review loop:
@@ -190,7 +192,7 @@ The AC review loop:
 - **End with one direct question.** *"Anything to add, remove, or tighten?"*
 - **Apply the feedback** — add, remove, tighten, split, or move a criterion to the session it belongs on. Re-show, call out what changed, ask again.
 - **Repeat until the user explicitly confirms.** "Yes" or "go ahead" is enough. Never submit on silence or an implied yes.
-- **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. This covers the first submission only; later changes need a user (Step 8).
+- **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. Leave runtime criteria to the preview, never use `--external-evidence`, and report any gap Step 4 would have named. This covers the first submission only; later changes need a user (Step 8).
 
 ## Step 5: Submit
 
@@ -218,7 +220,8 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 - `--working-branch` **(required here)** — this session's lowest PR's branch by name, from Step 2. The CLI marks it optional; without it no PR ever binds to the session.
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
 - `--scenario-guidance` (optional): how to check this at runtime when Verify can't work it out, such as which seeded user to log in as. This is the only chance to set it.
-- `--external-evidence` (optional): when Verify can't run the change itself, such as a repo with no preview environment, and the user will run it and submit what they saw. The review is created as a draft that runs nothing until the evidence is in. Load the `verify-evidence` skill next.
+- `--preview` (optional): when Step 4 chose a preview config other than the repo default. It sticks for later runs until changed with `aviator edit --preview`.
+- `--external-evidence` (optional): when Step 4 settled on local evidence, or the repo has no preview. The review is created as a draft that runs nothing until the evidence is in, so Verify never runs before the capture. Load the `verify-evidence` skill next. For a session of several PRs, create it with `--draft` instead and add every PR (Stacked Verify), then capture at the top PR's head and submit in place of `ready`: the submission makes the review active.
 
 ```bash
 aviator verify \
@@ -274,7 +277,7 @@ Last, record the decisions the user confirmed in Step 4 through the `decisions` 
 
 ### Evidence from a local run
 
-When a criterion is observable at runtime, load the `verify-evidence` skill for the session next and follow it. It captures a local run of the change and gets the user's sign-off before it uploads anything.
+Only when Step 4 settled on local evidence: load the `verify-evidence` skill for the session next, once every PR is in for a session of several, and follow it. It captures a local run of the change and gets the user's sign-off before it uploads anything.
 
 ### Specbits for the review's Overview
 
@@ -297,7 +300,7 @@ Work moved between PRs in different sessions means **both** sessions need editin
 
 Never submit `aviator verify` again to refresh AC, since that creates a second session. Use `aviator edit`. An edit doesn't start a run (Step 8).
 
-A new commit also outdates submitted evidence. When the review has a local submission, load `verify-evidence` to capture again for the new head. When it has none, load it as Step 6 does, unless the user already passed on local evidence for this review.
+A new commit also outdates submitted evidence. When the review has a local submission, load `verify-evidence` to capture again for the new head.
 
 Load `specbits` for the session again too, once the new head is pushed, whether or not the criteria changed.
 
@@ -317,7 +320,7 @@ Then bring them to the user together, with one proposal each:
 - **The code is wrong:** fix it. If the user accepts the gap, remove the criterion rather than waiving it.
 - **The criterion is wrong:** reword it, or remove it if the diff can't affect the claim (the first test in [the rulebook](references/acceptance-criteria.md); read it if you haven't this session).
 - **The run broke:** its verdicts say nothing about the code, so propose a rerun with `--force`. If the preview didn't boot, fix that first.
-- **The code meets the criterion, but Verify can't confirm it:** waive it, whether the check couldn't complete or the evidence shows the claim holds despite the verdict. If the user wants proof instead, propose regenerating scenarios with feedback, which spends a full run.
+- **The code meets the criterion, but Verify can't confirm it:** waive it, whether the check couldn't complete or the evidence shows the claim holds despite the verdict. If the user wants proof instead, propose regenerating scenarios with feedback, which spends a full run. Propose local evidence only when the preview can't produce what the criterion needs; a scenario that skipped a step the preview can do isn't that.
 - **An invariant doesn't fit this change, or the user accepts its failure:** waive it with a category.
 - **Unclear:** check [Understanding verification results](https://docs.aviator.co/verify/how-to-guides/understanding-verification-results) for more signals. If the cause is still unclear, say so and propose leaving it.
 
