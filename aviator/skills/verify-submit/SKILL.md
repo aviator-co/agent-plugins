@@ -124,7 +124,7 @@ These steps are for one session that holds several PRs; repeat them for each.
 2. For each PR that joins it:
    - Read the session's intent, AC and version with `aviator show r/<n> --json`.
    - Rewrite the **full** AC list for every PR in it so far, fixing conflicts, duplicates and refinements against the new diff. Rewrite the intent to cover every PR so far: the earlier intent plus what the new PR contributes.
-   - Read the review's current title (`aviator show r/<n> --json` gives `title`; null from a server too old for titles, so then show it as unknown) and check whether it still fits every PR in it; if it doesn't, write a new one (The title, Step 3).
+   - Read the review's current title (`aviator show r/<n> --json` gives `title`) and check whether it still fits every PR in it; if it doesn't, write a new one (The title, Step 3).
    - A ready or regular review has no `ready` step after an add, so show the user the new intent, the title (the one it keeps, or the new one) and the full AC and wait for an explicit yes before `add`, then propose a run.
    - Run `aviator verify add r/<n> --pr <number> --intent "<intent covering all PRs>" [--title "<new title>"] --criteria-file <all-ac-file> --expected-version <version>`, passing `--intent` on every add and `--title` with a new title, always including the add that takes a review past one PR. When several PRs are already open, add them in one call with a `--pr` for each, in any order. If the add is refused because the AC changed, read them again and retry.
    - The `Review:` line alone doesn't add a PR to a ready review, or a second PR to a regular one.
@@ -166,7 +166,7 @@ Bad:
 
 ### The title
 
-`--title`: under 60 characters, written like a PR title, naming the whole change ("Rate-limit the public API"). Send one only for a review that holds or will hold several PRs. A review without a sent title is titled after its PR when it holds one, and follows that PR's renames; with several it is titled after its intent, which is too long to read. So leave `--title` off a one-PR review (`aviator verify` for a single PR, `add --new` with one PR), and send one when creating a stacked draft, with the `add` that takes a review past one PR, and on `add --new` with several PRs. A title you send stays through links, adds, removes and intent edits until a call sends a new one, so send a new one only when what the review is about changes: with the `add` or `remove` that changes it, or alone with `aviator edit r/<n> --title "..."`. When a remove or split leaves a review with one PR and a title you sent, send that PR's title with the `remove`. Show the user every title with the intent it goes with. If the CLI warns that the server didn't confirm the title, the server is too old for titles, so carry on without them.
+`--title`: under 60 characters, written like a PR title, naming the whole change ("Rate-limit the public API"). Send one only for a review that holds or will hold several PRs. A review without a sent title is titled after its PR when it holds one, and follows that PR's renames; with several it is titled after its intent, which is too long to read. So leave `--title` off a one-PR review (`aviator verify` for a single PR, `add --new` with one PR), and send one when creating a stacked draft, with the `add` that takes a review past one PR, and on `add --new` with several PRs. A title you send stays through links, adds, removes and intent edits until a call sends a new one, so send a new one only when what the review is about changes: with the `add` or `remove` that changes it, or alone with `aviator edit r/<n> --title "..."`. When a remove or split leaves a review with one PR and a title you sent, send that PR's title with the `remove`. Show the user every title with the intent it goes with.
 
 ### The Acceptance Criteria
 
@@ -199,7 +199,6 @@ The AC review loop:
 ### Preflight
 
 - **Installed:** `command -v aviator`. If missing, tell the user to install it and stop — no workarounds: `brew trust aviator-co/tap && brew install aviator-co/tap/aviator` (`brew trust` is required on Homebrew 6+).
-- **Recent enough:** `aviator version` must be 0.0.42 or later, since older releases lack `--title`, `--scenario-guidance`, `--regenerate-scenarios` and waiving task criteria. If it's older, tell the user to run `brew upgrade aviator-co/tap/aviator`.
 - **Signed in:** the user runs `aviator login`, a browser flow storing the session in their OS keychain. On an auth error, tell them to run it rather than working around it.
 
 For anything missing from the user's setup, point them at https://docs.aviator.co/verify/setting-up-your-machine.
