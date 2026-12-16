@@ -186,6 +186,8 @@ Settle where runtime evidence comes from here, before anything runs:
 - Verify's preview covers a criterion observable at runtime unless the repo's preview docs (`.aviator/verify/skills/<preview-name>.md`, falling back to `default.md` when that file is missing) name something the criterion needs that the preview lacks, and neither another preview config (`--preview`) nor `--scenario-guidance` supplies it. Say nothing about the criteria it covers.
 - List each one that needs local evidence in the callouts, with its gap named. Local evidence replaces all of Verify's own scenarios, so every runtime criterion then gets captured locally; offer to leave that one to the code scan instead.
 - With no preview docs, ask the user once whether the repo has a preview and what it lacks. Without one, recommend local evidence.
+- When the user's standing instructions say where runtime evidence comes from, such as always collecting it locally, follow them without asking.
+- Before naming a criterion for local evidence, check the change can run locally: the repo says how to start what it touches, and what the criterion needs is there. If nothing says how, ask the user before deciding it can't. If it can't, say so and leave the criterion to the code scan, or to the preview when local came only from standing instructions.
 
 The intent, AC and any scenario guidance are everything Verify receives; callouts stay in the conversation, and the decisions go on the session for reviewers.
 
