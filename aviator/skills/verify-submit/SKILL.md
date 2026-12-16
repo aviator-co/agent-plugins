@@ -181,7 +181,11 @@ Show four things and get one sign-off:
 3. **Callouts** — what the rulebook says to flag. Only what's genuinely open; don't re-litigate what the session already settled.
 4. **The decisions** from Step 1, as drafts. Load the `decisions` skill and draft them through its step 5, then show them in its preview form. A branch with no session yet is expected here.
 
-Settle where runtime evidence comes from here, before anything runs. Verify's preview covers a criterion observable at runtime unless the repo's preview docs (`.aviator/verify/skills/<preview-name>.md`, falling back to `default.md` when that file is missing) name something the criterion needs that the preview lacks, and neither another preview config (`--preview`) nor `--scenario-guidance` supplies it. Say nothing about the criteria it covers. List each one that needs local evidence in the callouts, with its gap named, and say that local evidence replaces all of Verify's own scenarios, so every runtime criterion then gets captured locally; offer to leave that one to the code scan instead. If the repo has no preview docs, ask the user once whether it has a preview and what it lacks.
+Settle where runtime evidence comes from here, before anything runs:
+
+- Verify's preview covers a criterion observable at runtime unless the repo's preview docs (`.aviator/verify/skills/<preview-name>.md`, falling back to `default.md` when that file is missing) name something the criterion needs that the preview lacks, and neither another preview config (`--preview`) nor `--scenario-guidance` supplies it. Say nothing about the criteria it covers.
+- List each one that needs local evidence in the callouts, with its gap named. Local evidence replaces all of Verify's own scenarios, so every runtime criterion then gets captured locally; offer to leave that one to the code scan instead.
+- With no preview docs, ask the user once whether the repo has a preview and what it lacks. Without one, recommend local evidence.
 
 The intent, AC and any scenario guidance are everything Verify receives; callouts stay in the conversation, and the decisions go on the session for reviewers.
 
@@ -192,7 +196,7 @@ The AC review loop:
 - **End with one direct question.** *"Anything to add, remove, or tighten?"*
 - **Apply the feedback** — add, remove, tighten, split, or move a criterion to the session it belongs on. Re-show, call out what changed, ask again.
 - **Repeat until the user explicitly confirms.** "Yes" or "go ahead" is enough. Never submit on silence or an implied yes.
-- **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. Leave runtime criteria to the preview, never use `--external-evidence`, and report any gap Step 4 would have named. This covers the first submission only; later changes need a user (Step 8).
+- **Non-interactive first submission** (no user available): treat the AC as pre-confirmed, and note in your output that confirmation was skipped. Decisions aren't pre-confirmed, so report them unrecorded. Unless the user's standing instructions say local, leave runtime criteria to the preview, never use `--external-evidence`, and report any gap Step 4 would have named. This covers the first submission only; later changes need a user (Step 8).
 
 ## Step 5: Submit
 
@@ -221,7 +225,7 @@ For anything missing from the user's setup, point them at https://docs.aviator.c
 - `--target-branch` (optional) — **omit it, mid-stack included** (Step 2).
 - `--scenario-guidance` (optional): how to check this at runtime when Verify can't work it out, such as which seeded user to log in as. This is the only chance to set it.
 - `--preview` (optional): when Step 4 chose a preview config other than the repo default. It sticks for later runs until changed with `aviator edit --preview`.
-- `--external-evidence` (optional): when Step 4 settled on local evidence, or the repo has no preview. The review is created as a draft that runs nothing until the evidence is in, so Verify never runs before the capture. Load the `verify-evidence` skill next. For a session of several PRs, create it with `--draft` instead and add every PR (Stacked Verify), then capture at the top PR's head and submit in place of `ready`: the submission makes the review active.
+- `--external-evidence` (optional): when Step 4 settled on local evidence. The review is created as a draft that runs nothing until the evidence is in, so Verify never runs before the capture. Load the `verify-evidence` skill next. For a session of several PRs, create it with `--draft` instead and add every PR (Stacked Verify), then capture at the top PR's head and submit in place of `ready`: the submission makes the review active.
 
 ```bash
 aviator verify \
@@ -293,7 +297,7 @@ After any meaningful change on a branch, pushed or still local (a changed contra
 2. **Read the current version:** `version` (an int), from that lookup or `aviator results r/<n> --json`.
 3. **Compare the AC against that session's current diff** — its own PRs' contribution, from its lowest PR's base branch to its top PR. An AC no longer matching the code, or an intent or scope the AC no longer reflect, means stale. Code doing something the AC don't mention isn't stale on its own.
 4. **Replace them:** `aviator edit r/<n> --expected-version <version> --criteria-file <path>`. The edit **replaces the entire list**, so the file must hold the COMPLETE new list including unchanged items, in order — add, update, remove and reorder in one atomic edit. On a 409 stale-version error someone else changed the session: re-read the version and retry, since a stale edit writes nothing.
-5. **Hold the Step 3 quality bar**, and confirm the new list with the user before editing.
+5. **Hold the Step 3 quality bar**, run new or changed runtime criteria through Step 4's evidence check, and confirm the new list with the user before editing.
 6. **Refresh the intent too when the scope shifted:** `aviator edit r/<n> --intent "..."`. An intent edit needs no version and can go in the same call as the criteria. Pass `--title` as well only when what the review is about changed (Step 3).
 
 Work moved between PRs in different sessions means **both** sessions need editing.
