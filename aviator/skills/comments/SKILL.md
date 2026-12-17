@@ -57,7 +57,7 @@ EOF
  "comments": [{"body": "Fixed in abc1234."}]}
 ```
 
-An item takes one reply. Add `"resolved": true` or `false` to resolve or reopen the thread, only when the user asked for that.
+An item takes one reply. Add `"resolved": true` or `false` to resolve or reopen the thread, only when the user or the skill that brought you here asks for it.
 
 ## 4. Who wrote it
 
