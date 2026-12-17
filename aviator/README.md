@@ -44,8 +44,9 @@ Ask in plain words:
 - "what's been decided on this PR?"
 - "we don't have a preview for this, I'll run it locally and submit the evidence"
 - "add a before and after to this review"
+- "post these review comments"
 
-Or run a skill directly with `/aviator:verify-submit`, `/aviator:decisions`, `/aviator:verify-evidence` or `/aviator:specbits`.
+Or run a skill directly with `/aviator:verify-submit`, `/aviator:decisions`, `/aviator:verify-evidence`, `/aviator:specbits` or `/aviator:comments`.
 
 ## What you get
 
@@ -60,6 +61,8 @@ As the PR changes, it updates the criteria on the existing session. When a Verif
 **specbits** shows a reviewer what the change looks like, in the review's Overview, so they can understand it without reading the diff: a before and after of what the system does, a changed data shape, a flow between services, the strings a user now sees. It writes them as a short table, a few sentences or a Mermaid diagram, with links into the PR's diff, and shows them to you before submitting. verify-submit loads it after it creates or refreshes a session.
 
 Teams can say what they want to see for their code in guidance files: markdown with a `category`, optional `paths` globs, and a sentence or two of prose. They go in `.aviator/specbits/`, or next to the code as `<name>.specbits.md`. The skill reads the ones that apply to the files a PR changes.
+
+**comments** has your agent post its line comments and replies through Aviator when the PR has a review. They still appear on GitHub under your account, but Aviator marks them as written by an agent, so teammates can tell them from your own.
 
 ## Requirements
 
@@ -88,7 +91,7 @@ export AVIATOR_API_HOST=https://aviator.your-company.com
 The plugin contains only skills: no hooks, MCP servers, or scripts. The agent hooks above are separate, written into your agent's settings by `aviator init`. The skills have your agent run `aviator`, `gh`, and `git`, the CLIs you installed and signed in to yourself.
 
 - **Locally:** reads your branch's diff and changed files, and can write the criteria list to a file for the `aviator` CLI to read. verify-evidence also runs your app the way your repo documents and saves its captures under `/tmp` or the session's scratch directory.
-- **To Aviator** (`api.aviator.co`, or your `AVIATOR_API_HOST`), through the `aviator` CLI: the intent, the acceptance criteria, the decisions you confirm (their text, plus the model, harness and skills behind the agent's calls), the evidence files and manifest you approve, the specbits you approve, and the repository and branches they apply to. It reads back session status and Verify results.
-- **To GitHub**, through `gh` or `av`: reads pull request bases and descriptions, and adds the `Review:` line to the top of the description of the PR for this work.
+- **To Aviator** (`api.aviator.co`, or your `AVIATOR_API_HOST`), through the `aviator` CLI: the intent, the acceptance criteria, the decisions you confirm (their text, plus the model, harness and skills behind the agent's calls), the evidence files and manifest you approve, the specbits you approve, the code comments your agent posts (with the same details about the agent), and the repository and branches they apply to. It reads back session status and Verify results.
+- **To GitHub**, through `gh` or `av`: reads pull request bases and descriptions, and adds the `Review:` line to the top of the description of the PR for this work. Through Aviator, your agent's line comments and replies are posted to the PR under your GitHub account.
 
 The CLIs use the logins you gave them. The plugin never reads or passes on tokens, and sends nothing anywhere else.

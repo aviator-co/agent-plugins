@@ -10,6 +10,7 @@ Skills that teach coding agents to work with [Aviator](https://aviator.co): stac
 | | `decisions` | "record the decisions behind this PR", "what's been decided on this PR?" |
 | | `verify-evidence` | "I'll run it locally, submit the evidence to Verify" |
 | | `specbits` | "add a before and after to this review", "does this PR need a diagram?" |
+| | `comments` | "post these review comments", "reply to the comments on my PR" |
 | [av-cli](av-cli/README.md) | `av-cli` | "create PRs for my stack", "sync my branches" |
 
 ## Prerequisites
