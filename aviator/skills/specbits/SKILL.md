@@ -57,6 +57,7 @@ When nothing helps, tell the user that in a line, with what you considered, and 
 Keep each one small enough to take in at a glance. Specbits start collapsed, so the title carries the weight.
 
 - **`title`:** what it shows, specific to this change.
+- **`key`:** your own short name for the specbit, such as `retry-flow`, unique in the set. Reviewers' comments follow a specbit by its key, so it stays the same when the title or category changes. Leave it out if `submit --help` doesn't list it.
 - **`category`:** the tab it sits under. Use one from the list above when it fits, or your own.
 - **The form follows the shape of what it shows.** Draw it when it has an order, branches or connections: steps and decisions as a flowchart, messages between services or actors as a sequence diagram, a lifecycle as a state diagram, models and their relations as an ER diagram. Use a table for separate cases a reader looks up, such as copy, values and fields.
 - **`diagram`:** Mermaid source. Draw what a reader would name: systems, services, states, actors, decisions and their outcomes. A decision flow is worth drawing even when one function holds it, but never draw which function calls which, since that's the diff redrawn. Draw what the PR adds or changes plus the one neighbor on each side, and mark nodes with `:::new`, `:::changed` and `:::removed`. A sequence diagram has no such marks, so say what's new in a note. When the path itself changed, draw the before and the after side by side in one diagram, or as two specbits when one would be too much to take in.
@@ -77,8 +78,8 @@ Show each specbit's category and title with one line on what it clarifies, and t
 aviator specbits submit r/<n> --file <set.json> --json
 ```
 
-A submit replaces the whole set, so the file holds every specbit that should remain. Then open the review and check that each diagram rendered and each link goes where you meant.
+A submit replaces the whole set, so the file holds every specbit that should remain, each with the `key` that `list --json` shows for it. Then open the review and check that each diagram rendered and each link goes where you meant.
 
 ## 5. Keep them true
 
-After every push, submit the whole set again with the new `head_sha`, so its line numbers match the PR's head. Check that each link's lines still point at the same code, and that every row and number still matches it. When the push changes what a specbit shows, update it first, with the user's yes as in step 4. A resubmission that changes only `head_sha` and line numbers doesn't need one. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
+After every push, submit the whole set again with the new `head_sha`, so its line numbers match the PR's head. Keep each specbit's `key`, and give a new one only to a specbit that shows something else. Check that each link's lines still point at the same code, and that every row and number still matches it. When the push changes what a specbit shows, update it first, with the user's yes as in step 4. A resubmission that changes only `head_sha` and line numbers doesn't need one. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
