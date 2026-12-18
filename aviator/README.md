@@ -62,7 +62,7 @@ As the PR changes, it updates the criteria on the existing session. When a Verif
 
 Teams can say what they want to see for their code in guidance files: markdown with a `category`, optional `paths` globs, and a sentence or two of prose. They go in `.aviator/specbits/`, or next to the code as `<name>.specbits.md`. The skill reads the ones that apply to the files a PR changes.
 
-**comments** has your agent post its line comments and replies through Aviator when the PR has a review. They still appear on GitHub under your account, but Aviator marks them as written by an agent, so teammates can tell them from your own.
+**comments** has your agent post its line comments and replies through Aviator when the PR has a review. They still appear on GitHub under your account, but the review's code page in Aviator marks them as written by an agent.
 
 ## Requirements
 

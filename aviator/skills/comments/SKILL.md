@@ -1,6 +1,6 @@
 ---
 name: comments
-description: "Post code comments on a pull request through Aviator, so they show as written by an agent and not by the user. Load before posting any line comment on a pull request or replying to one, whether you're reviewing the PR or answering feedback on it, and before running `gh pr review`, `gh pr comment` or `gh api` with a pull request's comments or reviews. Also use when the user runs /aviator:comments."
+description: "Post code comments on a pull request through Aviator, so they show as written by an agent and not by the user. Load before posting any line comment on a pull request or replying to one, whether you're reviewing the PR or answering feedback on it, and before posting one with `gh pr review`, `gh pr comment` or `gh api`. Not needed to read comments. Also use when the user runs /aviator:comments."
 ---
 
 # Comments
@@ -44,6 +44,7 @@ EOF
 ```
 
 - One item per comment, each with its own `author` and one entry in `comments`.
+- Send all of a PR's line comments in one call. They land on GitHub as one review, and post or fail together.
 - `line` is the line number in the file at that commit, and has to be in the PR's diff. A comment about several lines goes on the last one.
 - For a removed line, use its number in the old file and add `"side": "left"` and `"base_sha": "<baseRefOid>"`. A local merge base is refused.
 
@@ -69,10 +70,11 @@ Set `author` on every item:
 
 ## 5. Check what landed
 
-Send at most 5 items per call: the server posts them one at a time, and a long call can be cut off partway. Each item succeeds or fails on its own, so read every result.
+A call takes at most 10 line comments and replies together. Send replies at most 5 per call, in a call of their own: the server posts them one at a time, and a long call can be cut off partway. Read every result.
 
-- **Failed:** the comment wasn't posted, though a `resolved` sent with it may have gone through. Fix what the message names and send only that item again.
-- **`unconfirmed`, or the call itself died:** it may be on GitHub already. Wait a minute, look for it with `aviator comments list`, and send it again only if it isn't there.
+- **A line comment failed:** none of the line comments sent with it for that PR were posted, and the message may not say which one GitHub refused. Check each is on a line of the diff at that commit, then send them again.
+- **A reply failed:** it wasn't posted, though a `resolved` sent with it may have gone through. Fix what the message names and send only that item again.
+- **`unconfirmed`, or the call itself died:** it may be on GitHub already, and Aviator may not show it yet. Look for it on the PR with `gh api repos/<owner>/<repo>/pulls/<number>/comments`, and send it again only if it isn't there.
 - **The user's GitHub account isn't connected, or they have a pending review on the PR:** tell them what to fix.
 - **The server doesn't know `line` or refuses `author` on a reply, or `aviator comments` isn't supported:** the Aviator server is older than this skill, which can happen on a self-hosted instance.
 
