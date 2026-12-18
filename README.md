@@ -7,6 +7,7 @@ Skills that teach coding agents to work with [Aviator](https://aviator.co): stac
 | Plugin | Skill | Ask for things like |
 | --- | --- | --- |
 | [aviator](aviator/README.md) | `verify-submit` | "submit this to Verify", "write acceptance criteria for this PR", "why did Verify fail?" |
+| | `verify-review` | "review this PR", "what does Verify say about this PR?" |
 | | `decisions` | "record the decisions behind this PR", "what's been decided on this PR?" |
 | | `verify-evidence` | "I'll run it locally, submit the evidence to Verify" |
 | | `specbits` | "add a before and after to this review", "does this PR need a diagram?" |
@@ -58,7 +59,7 @@ Start a new Codex session to pick up the skills. For the aviator plugin, set up 
 
 ### Other agents
 
-The skills themselves are plain Agent Skills folders, under `aviator/skills/` and `av-cli/skills/`. Agents that read that format can load a skill folder directly.
+The skills themselves are plain Agent Skills folders, under `aviator/skills/` and `av-cli/skills/`. Agents that read that format can load them directly. Load all of a plugin's skills, since they refer to each other.
 
 ## Learn more
 
