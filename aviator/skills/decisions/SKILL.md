@@ -13,9 +13,7 @@ Recording writes under the user's name, teammates read it, and a decision can't 
 
 ## 1. The CLI
 
-- **Installed:** `command -v aviator`. If it's missing, tell the user to run `brew trust aviator-co/tap && brew install aviator-co/tap/aviator` and stop.
-- **Recent enough:** `aviator version` must be 0.0.29 or later. If it's older, tell the user to run `brew upgrade aviator-co/tap/aviator` and stop.
-- **Signed in:** on an auth error, tell the user to run `aviator login`.
+If `aviator` is missing or not signed in, tell the user and stop: `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`, then `aviator login`.
 
 Read `aviator decisions --help`, and `aviator decisions apply --help` for the batch format and the rules the server enforces, before writing a batch.
 

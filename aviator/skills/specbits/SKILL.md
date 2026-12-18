@@ -16,7 +16,6 @@ $ARGUMENTS - Optional: the review (`r/<n>`), or what the user wants shown.
 ## 1. Find the review
 
 - **Signed in:** on an auth error, tell the user to run `aviator login`.
-- **Recent enough:** if `aviator specbits --help` fails, the CLI predates the command. Tell the user to run `brew upgrade aviator-co/tap/aviator` for 0.0.41 or later, and stop.
 - **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first, then come back.
 - **What's there now:** `aviator specbits list r/<n> --json` and `aviator decisions list r/<n> --json`.
 
