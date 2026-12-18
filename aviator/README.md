@@ -40,6 +40,7 @@ Ask in plain words:
 - "write acceptance criteria for this PR"
 - "we changed the retry logic, update the criteria"
 - "Verify failed on my PR, what's wrong?"
+- "address the comments on my PR"
 - "record the decisions behind this PR"
 - "what's been decided on this PR?"
 - "we don't have a preview for this, I'll run it locally and submit the evidence"
@@ -51,7 +52,7 @@ Or run a skill directly with `/aviator:verify-submit`, `/aviator:decisions`, `/a
 
 **verify-submit** reads your changes and the decisions made in the session, then drafts an intent (what the change accomplishes and why) and acceptance criteria (observable behaviors it must satisfy). Nothing is submitted until you confirm them. It then opens a Verify session for the PR and puts the session's `Review:` link at the top of the PR description, which is how Verify connects the two. In a stack, one session can hold several consecutive PRs, with criteria for their combined diff. verify-submit proposes the grouping and asks you once before it submits.
 
-As the PR changes, it updates the criteria on the existing session. When a Verify result comes back with failures or inconclusive verdicts, it reads them and proposes one fix for each: change the code, change the criterion, waive the criterion or invariant, or leave it. You decide which.
+As the PR changes, it updates the criteria on the existing session. When Verify results come back with failures or inconclusive verdicts, or a reviewer comments or reopens a decision, it checks each one against the code and proposes what to do. You decide.
 
 **decisions** pulls the decisions out of your session (what was chosen and why, the risks accepted, the bugs fixed, the questions answered) and shows you the drafts. Once you confirm, it records them on each PR's Verify session, credited to you or to the agent that made each call, so reviewers can see why the code looks the way it does. Anyone with access to the session can read them, and they can't be deleted. verify-submit shows you the drafts alongside the acceptance criteria, and you can run it yourself after more work. When you review someone else's PR, it reads what's already been decided, so your agent checks those calls against the code instead of raising them again.
 
