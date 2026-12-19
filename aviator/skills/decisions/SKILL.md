@@ -74,7 +74,7 @@ Check each decision against the ones already on its session.
 - When one covers the same question and the conversation didn't change it, leave it out.
 - When one covers the same question and the conversation moved it on, change, settle, reopen or comment on that one instead of creating another.
 - When the conversation overturned a settled one, reopen it and say what changed.
-- If the question itself changed and someone else raised the decision, raise a new one whose summary names the old one by its title, and comment on the old one saying it was replaced.
+- If the question itself changed and someone else raised the decision, raise a new one whose summary names the old one by its title, and comment on the old one saying it was replaced, with `"reopen": false`.
 
 ### Writing each one
 
@@ -98,6 +98,8 @@ A choice the user made is settled as the user, even when you raised it: put your
 The `summary` and `resolution` give the final answer. The comments show how the conversation got there, so a reviewer can follow the reasoning without re-deriving it: what was proposed first, what pushed back on it, what changed direction, and what settled it.
 
 Write the thread as comments in the order things happened, one per turn that moved the decision.
+
+A comment on a settled decision reopens it. So add a decision's comments before you settle it or in the same item, the dissent of a reviewer who still disagrees included. To add a note to a settled one and keep it settled, send `"reopen": false` with it.
 
 Every comment traces to something said or shown in the conversation: a proposal, a question, an objection, a test result, a reviewer's finding. Don't invent turns or objections to make the thread read better, and leave out your private reasoning. If a reason never came up with the user, it doesn't belong here.
 
