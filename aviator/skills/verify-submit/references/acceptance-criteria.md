@@ -14,7 +14,7 @@ A criterion stays only if:
 
 1. **This change can break it.** If nothing in the diff could flip it from pass to fail, drop it, however important the behavior is.
 2. **A reviewer would call its absence a gap.** Fallbacks, error paths, retry limits, logging, defaults for a new optional argument, and "still works as before" checks on code the diff only refactored usually aren't. Keep one when handling it is why the change exists. When preserving behavior is the deliverable, as in a refactor, migration or upgrade, one criterion says so.
-3. **Nothing else on the list covers it.** Merge criteria one check would settle, and drop any that follow from another.
+3. **Nothing else on the list covers it.** Merge criteria one check would settle, and drop any that follow from another. The same outcome in several places is one criterion naming them, not one for each.
 
 ## Decisions
 
@@ -22,7 +22,7 @@ The decisions are what the session settled about the code: choices and their rea
 
 - Gate the outcome a choice produces, not the option picked.
 - Work left for later gets no criterion, and neither does an accepted risk.
-- Behavior deliberately left unchanged gets at most one criterion, and only if the diff could break it.
+- What stays as it was gets no criterion, even when the user asked for it to stay, unless preserving it is why the change exists.
 
 ## How each one reads
 
@@ -38,6 +38,12 @@ One plain sentence stating an observable outcome, like "The API returns 401 for 
 A skill change adding guidance on querying huge tables:
 
 1. The SQL guidance explains how to query huge tables by id range.
+
+A config change that moves backups off-peak. The session also settled that each region keeps its own backup, the weekly report stays on Mondays, and staging backups stop:
+
+1. Production backups run off-peak in every region, and staging is no longer backed up.
+
+"Each region still has its own backup" and "the weekly report still runs on Mondays" aren't on the list, because this change didn't touch them. Neither is a criterion per region.
 
 A fix for two sandbox clone problems:
 
