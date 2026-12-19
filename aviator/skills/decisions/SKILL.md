@@ -1,11 +1,11 @@
 ---
 name: decisions
-description: "Read and record a pull request's decisions on its Verify session (choices, accepted risks, fixed bugs, answered questions). Use when reviewing a PR, when asked why a PR does something or what's been decided on it, when the user runs /aviator:decisions or asks to record, log, or write down the decisions behind a PR, and from verify-submit's review with the user. Reading needs no permission. Record only when asked, since that writes under the user's name to a record their teammates read."
+description: "Read and record a pull request's decisions on its Verify session (choices, accepted risks, fixed bugs, answered questions). Use when asked why a PR does something or what's been decided on it, when the user runs /aviator:decisions or asks to record, log, or write down the decisions behind a PR, and from verify-submit's review with the user. Reading needs no permission. Record only when asked, since that writes under the user's name to a record their teammates read."
 ---
 
 # Decisions
 
-A PR shows what changed. The conversation that produced it often knows why the code is the way it is: the reason one approach beat another, the risks accepted, the bugs caught along the way. That reasoning dies with the session unless it's written down. This skill distills it into decisions on the PR's Verify session, and reads them back when someone reviews the PR.
+A PR shows what changed. The conversation that produced it often knows why the code is the way it is: the reason one approach beat another, the risks accepted, the bugs caught along the way. That reasoning dies with the session unless it's written down. This skill distills it into decisions on the PR's Verify session, and reads them back when someone asks what was decided.
 
 Decisions have two readers, and neither saw the conversation: a reviewer on the review page, and the agent in Aviator's review chat, which gets each decision's title, summary and resolution but only its latest comments. So those three fields have to make sense without the thread. Compact beats complete: a reviewer should get through the record in a minute.
 
@@ -26,18 +26,9 @@ Pass `--json` to every command and read its JSON, never the human output. Text i
 
 A 404 from `aviator decisions` on a session you just found means the Aviator server is older than the CLI, which can happen on a self-hosted instance. Tell the user and stop.
 
-## Reading decisions in a review
+## In a review of someone else's PR
 
-Before judging someone else's PR, find its session with `aviator sessions --repo <owner/repo> --pr <number> --json`, then run `aviator decisions list`, and `aviator decisions show` for any thread that matters. With no session, review without them.
-
-Decisions tell you what the author and earlier reviewers already weighed, so you can spend your attention on what's left. They're claims, not facts: agents wrote many of them, and the code may have moved since.
-
-- **Settled, and it holds against the code at head:** it's closed. Don't raise it again.
-- **Settled, and you disagree, or the code contradicts it:** that's a finding, and it should say what the decision missed. If `author.role` is `person`, the call may rest on context the code doesn't show, so put it to the user as a question.
-- **Open, raised by the author:** a question for reviewers. Answer it.
-- **Open, raised by a review:** a question for the author. Leave it.
-
-Tell the user about the open ones and the ones you'd dispute, not the rest. To respond on the record, comment on the existing decision, or reopen it if you've overturned it, and raise a new one only for a concern the author should settle on the record, left open and titled as the concern, not the fix you'd make. A fix you're asking for belongs in a review comment, and concerns you weighed and dropped aren't recorded: in a review, the record is the author's, so skip distill (step 3). All of that goes on this session, through the preview in step 6.
+Load `verify-review`, which covers weighing the author's decisions and how to respond to one. Use the session it found, and skip steps 2, 3 and 5, since the record is the author's. Credit and preview what you'd record as in steps 4 and 6.
 
 ## 2. Find the sessions
 

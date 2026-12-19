@@ -31,5 +31,5 @@ Run them as written, not in a shell loop over their names, which zsh doesn't spl
 
 - **Show the user every comment first.** It goes out under their name.
 - **Credit whoever wrote it,** with an `author` on every new comment, replies to GitHub included. You are `coding_agent` when the change is yours, and `review_agent` when you're reviewing someone else's, with your model, harness and the skills that shaped it. A comment you drafted is yours even after the user approves it. `person` is for what the user said or decided.
-- **A decision's thread goes through the `decisions` skill.** A reply through `comments apply` reopens a settled decision, and nobody is notified, so reopen one on purpose and tell the user to let the other side know.
+- **A decision's thread goes through the `decisions` skill.** A comment on a settled decision reopens it, and nobody is notified, so do it on purpose and tell the user to let the other side know.
 - **If the server refuses something here,** it may be older than the CLI, as on a self-hosted instance. Posting through `gh` instead makes the comment read as the user's own, so ask first.
