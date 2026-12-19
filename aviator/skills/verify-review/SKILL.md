@@ -18,7 +18,7 @@ aviator sessions --repo <owner/repo> --pr <number> --json
 A stack can be split over several reviews, so look up each PR you're reviewing.
 
 - **No review:** say so in a line, and review the PR without it.
-- **`aviator` is missing or not signed in:** give the user `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`, then `aviator login`. If they don't have an Aviator account, review without it.
+- **Not signed in:** tell the user to run `aviator login`. If they don't have the CLI or an Aviator account, review without it.
 - **Posting to GitHub** through Aviator also needs the user's GitHub account connected, under Settings → Personal → Integrations.
 
 ## 2. Read it
@@ -57,11 +57,10 @@ Put each point where it belongs:
 | A point someone already raised | A reply on its thread |
 | A specbit | The line of code it gets wrong, or the intent. The CLI can't open a thread on a specbit. |
 | An open decision the author raised | A comment with your answer. Settle it only if the user makes the call. |
-| A settled decision you doubt | A comment, which leaves it settled |
-| A settled decision the code contradicts | Reopen it, saying what it missed. This clears its outcome. |
+| A settled decision you doubt, or the code contradicts | A comment saying what it missed, which reopens it |
 | A question the author must settle, and a later reader would need the answer to | A new open decision, titled as the question. Most reviews raise none. |
 
-Comments go through `aviator comments apply`, and decisions through the `decisions` skill. The shared reference covers who gets credit and what to watch for. Show the user every draft, with where it will go and any thread you'd resolve or reopen, and act on their yes.
+Comments go through `aviator comments apply`, and decisions through `aviator decisions apply r/<n>`, written as the `decisions` skill says. The shared reference covers who gets credit and what to watch for. Show the user every draft, with where it will go and any thread you'd resolve or reopen, and act on their yes.
 
 `--help` may not list comments on a line yet. One looks like this:
 
@@ -76,7 +75,8 @@ Comments go through `aviator comments apply`, and decisions through the `decisio
 - Every item needs its `author`, replies to GitHub threads included, or the comment reads as the user's own.
 - Use the commits you read the diff at, not the latest ones. If the author has pushed since, a line number on the new head can point at other code.
 - The line has to be in the PR's diff. For a removed line, use its old number and add `"side": "left"` and `"base_sha": "<baseRefOid>"`.
-- Send a PR's line comments in batches of up to 10, apart from any other threads. Each batch posts as its own GitHub review. Read each result, and resend only the ones that failed. One that failed as `unconfirmed` may already be on GitHub, so look there first.
+- Send a PR's line comments in batches of up to 10, apart from any other threads. Replies to GitHub threads, and resolving them, count toward the 10 too.
+- Each batch posts as one GitHub review, so one bad line fails them all. Check every line against the diff before resending. A batch that failed as `unconfirmed` may already be on GitHub, so look there first.
 
 **Leave the author's side to the author.** Don't edit the intent or criteria, waive anything, submit evidence or start a run. If one is needed, ask for it in a comment.
 

@@ -5,7 +5,7 @@ description: "Read and record a pull request's decisions on its Verify session (
 
 # Decisions
 
-A PR shows what changed. The conversation that produced it often knows why the code is the way it is: the reason one approach beat another, the risks accepted, the bugs caught along the way. That reasoning dies with the session unless it's written down. This skill distills it into decisions on the PR's Verify session, and reads them back when someone reviews the PR.
+A PR shows what changed. The conversation that produced it often knows why the code is the way it is: the reason one approach beat another, the risks accepted, the bugs caught along the way. That reasoning dies with the session unless it's written down. This skill distills it into decisions on the PR's Verify session, and reads them back when someone asks what was decided.
 
 Decisions have two readers, and neither saw the conversation: a reviewer on the review page, and the agent in Aviator's review chat, which gets each decision's title, summary and resolution but only its latest comments. So those three fields have to make sense without the thread. Compact beats complete: a reviewer should get through the record in a minute.
 
@@ -28,7 +28,7 @@ A 404 from `aviator decisions` on a session you just found means the Aviator ser
 
 ## In a review of someone else's PR
 
-Load `verify-review`, which covers weighing the author's decisions and how to respond to one. The record is the author's, so skip distill (step 3), and preview what you'd record as in step 6.
+Load `verify-review`, which covers weighing the author's decisions and how to respond to one. Use the session it found, and skip steps 2, 3 and 5, since the record is the author's. Credit and preview what you'd record as in steps 4 and 6.
 
 ## 2. Find the sessions
 
