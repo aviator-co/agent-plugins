@@ -121,7 +121,7 @@ Come here after changing a branch that has a review, pushed or not. Criteria tha
 1. Read the review with `aviator show r/<n> --json`, and compare its intent and criteria with the current diff of its PRs. They're stale when the code no longer does what one says, or the scope moved. Typo fixes don't make them stale, and neither does code they never mentioned.
 2. If they're stale, draft the new list as in step 2, runtime evidence included, and show the user.
 3. Send it with `aviator edit r/<n> --expected-version <version> --criteria-file <file>`. The file replaces the whole list, so include the criteria that didn't change. If the version is refused, someone else changed the review: read it again and redo the edit on top of theirs. A new `--intent` can go in the same call.
-4. Once the new head is pushed, load `specbits` again. If the review has submitted evidence, load `verify-evidence` to capture it again.
+4. Once the new head is pushed, check the specbits against it with the `specbits` skill. If the review has submitted evidence, load `verify-evidence` to capture it again.
 
 If work moved between PRs in different reviews, update both.
 

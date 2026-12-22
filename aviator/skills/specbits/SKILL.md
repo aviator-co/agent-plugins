@@ -1,6 +1,6 @@
 ---
 name: specbits
-description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. verify-submit loads it while drafting a review and after each push. Also load it when the user asks for specbits, an overview, or a diagram for a PR or review."
+description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. verify-submit loads it while drafting a review, and again when a push changes the code. Also load it when the user asks for specbits, an overview, or a diagram for a PR or review."
 ---
 
 # Specbits for a Verify review
@@ -80,4 +80,4 @@ A submit replaces the whole set, so the file holds every specbit that should rem
 
 ## 5. Keep them true
 
-After every push, submit the whole set again with the new `head_sha`, so its line numbers match the PR's head. Check that each link's lines still point at the same code, and that every row and number still matches it. When the push changes what a specbit shows, update it first, with the user's yes as in step 4. A resubmission that changes only `head_sha` and line numbers doesn't need one. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
+After a push, check the specbits against what it changed. When it changes what a specbit shows, update that one and submit the set again, with the user's yes as in step 4. When it only moves lines a specbit links to, submit again with the new `head_sha` and line numbers, without asking. When it does neither, leave the set as it is. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
