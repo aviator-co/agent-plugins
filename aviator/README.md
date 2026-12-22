@@ -15,11 +15,11 @@ In Claude Code:
 
 ## Set up agent hooks (recommended)
 
-Agent hooks remind your agent to use verify-submit at the right moments, so you don't have to ask:
+Agent hooks remind your agent to use verify-submit and verify-review at the right moments, so you don't have to ask:
 
-- When a session starts, they tell the agent to capture the intent and acceptance criteria before opening a PR.
+- When a session starts, they tell the agent to capture the intent and acceptance criteria before opening a PR, and to read the Verify review before reviewing someone else's.
 - When the agent opens a PR, they add a reminder.
-- When the agent pulls up a PR to review, they point it at that PR's decisions.
+- When the agent pulls up a PR to review, they point it at that PR's Verify review.
 - After a commit or push, they have the agent check the branch's Verify session.
 
 The hooks only add reminders. They never submit anything or block the agent. Set them up from inside your repository with the `aviator` CLI:
