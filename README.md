@@ -13,6 +13,10 @@ Skills that teach coding agents to work with [Aviator](https://aviator.co): stac
 | | `specbits` | "add a before and after to this review", "does this PR need a diagram?" |
 | [av-cli](av-cli/README.md) | `av-cli` | "create PRs for my stack", "sync my branches" |
 
+### Onboarding walkthroughs
+
+[`onboarding/`](onboarding) holds two walkthroughs for someone new to Verify: `author.md` for their first review of their own change, and `reviewer.md` for reviewing a teammate's. They aren't skills, so no plugin installs them and they don't sit in an agent's context. Ask your agent to run `aviator onboard author` or `aviator onboard reviewer`, which prints one for that session.
+
 ## Prerequisites
 
 The skills work by running CLIs on your machine, so they need an agent that can run shell commands there, such as Claude Code.
