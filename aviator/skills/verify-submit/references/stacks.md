@@ -20,7 +20,6 @@ Look up the PR below with `aviator sessions --repo <owner/repo> --pr <number> --
 | No `state`, a regular one-PR review | Yes, with the same cost as `active`. It becomes a ready review that holds a stack. |
 | Archived | No. `state` is `archived`, or missing on a regular review that `aviator sessions --pr <number> --status active` no longer lists. |
 | Submitted with `--external-evidence` | No, whatever its state. |
-| A runbook | No. It has no `state` either, and `add` refuses it. |
 
 Ask the user once, in its own message, with your recommendation and what it costs. "This builds on #12, which is in r/42. Add it there, or start a new review?" When nothing in the stack has a review yet, propose the whole grouping: "I'd put #1 to #3 in one review and #4 in its own. OK?" Wait for the answer before drafting. With no user present, give each PR its own review.
 
