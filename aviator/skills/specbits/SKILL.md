@@ -1,6 +1,6 @@
 ---
 name: specbits
-description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. Load after verify-submit creates or refreshes a session, and when the user asks for specbits, an overview, or a diagram for a PR or review."
+description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. verify-submit loads it while drafting a review and after each push. Also load it when the user asks for specbits, an overview, or a diagram for a PR or review."
 ---
 
 # Specbits for a Verify review
@@ -16,7 +16,7 @@ $ARGUMENTS - Optional: the review (`r/<n>`), or what the user wants shown.
 ## 1. Find the review
 
 - **Signed in:** on an auth error, tell the user to run `aviator login`.
-- **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first, then come back.
+- **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first. When it loaded this skill to draft, the review doesn't exist yet: draft through step 3, and submit once the review exists and the branch is pushed.
 - **What's there now:** `aviator specbits list r/<n> --json` and `aviator decisions list r/<n> --json`.
 
 Read `aviator specbits submit --help` before writing a file. The CLI is the source of truth for the format and limits.
@@ -70,7 +70,7 @@ Leave out secrets, customer names and production data.
 
 ## 4. Show the user, then submit
 
-Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. Ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit nothing and report the drafts.
+Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. Ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit nothing and report the drafts. When another skill loaded this one and the user already approved these exact specbits, skip the preview.
 
 ```bash
 aviator specbits submit r/<n> --file <set.json> --json
