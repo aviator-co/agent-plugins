@@ -49,7 +49,7 @@ Follow `verify-review`. Bring the user what you found: the gaps, the decisions y
 
 ## 5. Respond
 
-Explain where each kind of point goes as you draft it: a line comment for code, a thread on the intent, a criterion or a piece of evidence, a comment on a decision, which reopens it if it was settled. Comments post under the user's name. Only line comments and replies to GitHub threads reach GitHub; the rest stay in Aviator.
+Explain where each kind of point goes as you draft it: a line comment for code, a thread on the intent, a criterion or a piece of evidence, a comment on a decision. A comment doesn't reopen a settled decision: reopening is its own step, needs a reason, and clears the old resolution, so offer it only when the reviewer disagrees with the call. Comments post under the user's name. Only line comments and replies to GitHub threads reach GitHub; the rest stay in Aviator.
 
 Show every comment before posting. Then ask whether to approve or pass it back to the author. Approve only on the user's yes, after the comments are up, the way `verify-review` does; approving on the review page does the same, as the user's GitHub account. Approval starts a Verify run if this commit hasn't had one. To pass it back, explain that comments on the review notify nobody: **Finish review**, then **Pass to author** on the review page is what hands the attention back to the author.
 
