@@ -20,7 +20,7 @@ $ARGUMENTS: optional context or instructions from the user.
 
 If `.aviator/verify/verify-submit-guidance.md` exists at the repo root, apply it too. Where it conflicts with this skill, follow the skill and tell the user.
 
-If `aviator` is missing or not signed in, tell the user and stop: `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`, then `aviator login`. [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine) covers the rest.
+If `aviator` is missing or not signed in, tell the user and stop. To install it: on macOS with Homebrew, `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`; on macOS or Linux without it, `curl -fsSL https://github.com/aviator-co/aviator-cli/releases/latest/download/install.sh | sh`, then open a new terminal; on Windows, `irm https://github.com/aviator-co/aviator-cli/releases/latest/download/install.ps1 | iex` in PowerShell. After either install script, restart this agent session so it finds `aviator`. To sign in, `aviator login`. [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine#without-homebrew) has apt, yum and Go too.
 
 ## 1. Find where this PR belongs
 

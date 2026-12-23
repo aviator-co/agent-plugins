@@ -13,7 +13,7 @@ Recording writes under the user's name, teammates read it, and a decision can't 
 
 ## 1. The CLI
 
-If `aviator` is missing or not signed in, tell the user and stop: `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`, then `aviator login`.
+If `aviator` is missing or not signed in, tell the user and stop. To install it: on macOS with Homebrew, `brew trust aviator-co/tap && brew install aviator-co/tap/aviator`; on macOS or Linux without it, `curl -fsSL https://github.com/aviator-co/aviator-cli/releases/latest/download/install.sh | sh`, then open a new terminal; on Windows, `irm https://github.com/aviator-co/aviator-cli/releases/latest/download/install.ps1 | iex` in PowerShell. After either install script, restart this agent session so it finds `aviator`. To sign in, `aviator login`. [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine#without-homebrew) has apt, yum and Go too.
 
 Read `aviator decisions --help`, and `aviator decisions apply --help` for the batch format and the rules the server enforces, before writing a batch.
 
