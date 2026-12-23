@@ -21,7 +21,7 @@ Look up the PR below with `aviator sessions --repo <owner/repo> --pr <number> --
 | Archived | No. `state` is `archived`, or missing on a regular review that `aviator sessions --pr <number> --status active` no longer lists. |
 | Submitted with `--external-evidence` | No, whatever its state. |
 
-Ask the user once, in its own message, with your recommendation and what it costs. "This builds on #12, which is in r/42. Add it there, or start a new review?" When nothing in the stack has a review yet, propose the whole grouping: "I'd put #1 to #3 in one review and #4 in its own. OK?" Wait for the answer before drafting. With no user present, give each PR its own review.
+Ask the user once, in its own message, with your recommendation and what it costs. "This builds on #12, which is in r/42. Add it there, or start a new review?" When nothing in the stack has a review yet, propose the whole grouping: "I'd put #1 to #3 in one review and #4 in its own. OK?" Wait for the answer before creating a branch, writing code or drafting anything. With no user present, give each PR its own review.
 
 A new review that will hold one PR is a normal submission. One that will hold several starts as a draft.
 
