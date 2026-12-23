@@ -1,0 +1,32 @@
+name: plugin-version
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Require a version above the base branch's for each changed plugin
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          failed=0
+          for plugin in av-cli aviator; do
+            git diff --quiet "$BASE...HEAD" -- "$plugin" && continue
+            manifest="$plugin/.claude-plugin/plugin.json"
+            old=$(git show "$BASE:$manifest" | jq -r .version)
+            new=$(jq -r .version "$manifest")
+            if [ "$new" = "$old" ] || [ "$(printf '%s\n' "$old" "$new" | sort -V | tail -1)" != "$new" ]; then
+              echo "::error file=$manifest::$plugin changed, so its version has to be above $old on $BASE"
+              failed=1
+            fi
+          done
+          exit "$failed"

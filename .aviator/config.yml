@@ -1,0 +1,19 @@
+merge_rules:
+  labels:
+    trigger: mergequeue
+  preconditions:
+    number_of_approvals: 1
+    use_github_mergeability: false
+    required_checks:
+    - plugin-version
+    - name: aviator/verify
+      acceptable_statuses:
+      - success
+      - skipped
+      - neutral
+      - missing
+  merge_strategy:
+    name: squash
+  base_branches:
+  - dev
+version: 1.0.0
