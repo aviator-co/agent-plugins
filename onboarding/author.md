@@ -22,17 +22,17 @@ The user's request, if `aviator onboard` was given one, follows the setup facts 
 
 ## 1. Pick the task
 
-If this session already built a change on its branch, offer that first. Otherwise ask once: **"Do you want to start from a pull request you already have open, or a small new change?"** Skip the question if the user's request answers it.
+If this session already built a change on its branch, offer that first. Otherwise ask once: **"Do you want to start from a pull request you already have open, a branch with commits but no PR yet, or a small new change?"** Skip the question if the user's request answers it.
 
-**An open PR.** The review needs the session that built it: the intent's why and the decisions come from that conversation, and the diff can't supply them. So the PR has to be one this session worked on.
+**An open PR, or a branch with commits.** The review needs the session that built it: the intent's why and the decisions come from that conversation, and the diff can't supply them. So the change has to be one this session worked on. A branch without a PR follows the same rules; its PR is opened after the submission, in step 3.
 
 - **This session built it** (the conversation holds the work on its branch): use it.
-- **Otherwise,** don't pick from a list here. Tell the user to go back to the agent session where they built the PR (in Claude Code, `claude --resume` or `/resume`; in Codex, `codex resume`) and ask the agent there to run `aviator onboard author`. Say why in a line, and stop.
-- **That session is gone:** go on only if the user wants to, and say what's lost. Draw the intent from the PR's description and commits, ask the user for the why behind anything a reviewer would question, and record only the decisions they give you, credited to them.
+- **Otherwise,** don't pick from a list here. Tell the user to go back to the agent session where they built the change (in Claude Code, `claude --resume` or `/resume`; in Codex, `codex resume`; in Cursor, the original chat) and ask the agent there to run `aviator onboard author`. Say why in a line, and stop.
+- **That session is gone:** go on only if the user wants to, and say what's lost. Draw the intent from the PR's description, if there is one, and the commits, ask the user for the why behind anything a reviewer would question, and record only the decisions they give you, credited to them.
 
-Once you have the PR, look up its review with `aviator sessions --repo <owner/repo> --branch <branch> --json`:
+Once you have the branch, look up its review with `aviator sessions --repo <owner/repo> --branch <branch> --json`:
 
-- It has a review: bring it up to date as step 5 of `verify-submit` does, since that's where the criteria are checked against the code. Then go through its intent, criteria, decisions and specbits one part at a time as in step 3, without resubmitting, and go to step 4 if it has no results, or step 6 if it does.
+- It has a review: bring it up to date as step 5 of `verify-submit` does, since that's where the criteria are checked against the code. Then go through its intent, criteria, decisions and specbits one part at a time as in step 3. Ask once at the end, and on a yes send only what changed: the intent and criteria with `aviator edit`, new decisions, and the specbits. Go to step 6 only if its latest results are for the current commit and criteria; otherwise go to step 4.
 - A big or backend-only diff works too. Say its evidence will mostly be API responses or command output rather than screenshots.
 
 If the user has several PRs and asks which to use, suggest the one whose change shows on a page or in output, is small, and is close to done, and send them to its session.
@@ -63,16 +63,16 @@ Load `verify-submit` and follow it, but show its draft one part at a time instea
 - **Decisions** ([Decisions](https://docs.aviator.co/review/concepts/decisions)).
 - **Specbits** ([Specbits](https://docs.aviator.co/review/concepts/specbits)): load `specbits` and draft them now; they're submitted once the review exists. On this first review always draft one or two, even for a small change, so the user sees what they look like: a before and after of what the user sees usually works. Say that later reviews leave them out when none would help.
 
-Evidence comes after the review exists, in step 4, so the user has seen their review before anything is captured. With no preview, submit with `--external-evidence`, and say in the recap that the review will wait for evidence.
+Evidence comes after the review exists, in step 4, so the user has seen their review before anything is captured. If `verify-submit` settles on local evidence, submit with `--external-evidence`, and say in the recap that the review will wait for evidence.
 
 After the submission, open a new PR as a draft, so nothing notifies reviewers before step 7. If the PR is already open and not a draft, linking it notifies its reviewers and starts a run: ask first whether to turn it back into a draft. Then submit the specbits the user saw without asking again, give them the review link, and have them open it.
 
 ## 4. Evidence
 
-Start once the user has opened the review. Say where evidence will come from for this repo ([How verification works](https://docs.aviator.co/verify/concepts/how-verification-works)).
+Start once the user has opened the review. Say where evidence will come from, as `verify-submit` settled it ([How verification works](https://docs.aviator.co/verify/concepts/how-verification-works)).
 
-- **No preview:** say you'll run the change here and submit what it did, name what you'd run and capture for which criteria, and stop for questions and a go-ahead. Then follow `verify-evidence`. If the change can't run locally, or the user doesn't want to, switch the review to run without local evidence as `verify-evidence` describes, and say what judging from the code alone loses.
-- **A preview:** say that Verify runs the change itself, and offer a run with `aviator verify r/<n>`, started on a yes.
+- **Local evidence:** say you'll run the change here and submit what it did, name what you'd run and capture for which criteria, and stop for questions and a go-ahead. Then follow `verify-evidence`. If the change can't run locally, or the user doesn't want to, switch the review to run without local evidence as `verify-evidence` describes, and say what judging from the code alone loses.
+- **Verify runs it:** say that Verify runs the change in the repo's preview, or judges it from the code where there's none, and offer a run with `aviator verify r/<n>`, started on a yes.
 
 ## 5. While it runs
 
@@ -86,14 +86,12 @@ Follow `verify-submit`'s results and feedback reference, and walk the user throu
 
 ## 7. Add a reviewer
 
-Ask who usually reviews their PRs. Explain: a reviewer reads the intent, the decisions and what was checked, comments or reopens decisions, and approves. Whoever needs to act next has the review's **attention**, and it moves between author and reviewers as they go.
+Ask who usually reviews their PRs, and whether to mark the PR ready for review first: adding a reviewer notifies them right away, even on a draft PR, and marking it ready also starts a run if the review hasn't run yet. Change its draft state only on a yes. Explain: a reviewer reads the intent, the decisions and what was checked, comments or reopens decisions, and approves. Whoever needs to act next has the review's **attention**, and it moves between author and reviewers as they go.
 
 Ways to add one, from the review page or GitHub:
 
 - **On the review page:** add them under the review's participants. Reviewers requested on the GitHub PR show up there too, and the other way round.
 - **Not in Aviator yet:** a workspace admin invites them from the review's "Who reviews your PRs?" prompt, or from workspace settings. Otherwise, copy the review's link and send it.
-
-Then ask whether to mark the PR ready for review. That notifies reviewers, and starts a run if the review hasn't run yet. Change its draft state only on a yes.
 
 ## 8. Wrap up
 
