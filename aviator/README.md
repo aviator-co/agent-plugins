@@ -77,7 +77,7 @@ Teams can say what they want to see for their code in guidance files: markdown w
   brew install aviator-co/tap/aviator
   ```
 
-  Without Homebrew, see [Without Homebrew](https://docs.aviator.co/verify/setting-up-your-machine#without-homebrew) for the install scripts, winget, apt, yum and Go.
+  Without Homebrew, see [Without Homebrew](https://docs.aviator.co/verify/setting-up-your-machine#without-homebrew) for the install scripts, apt, yum and Go.
 
 - The GitHub CLI (`gh`), signed in
 
