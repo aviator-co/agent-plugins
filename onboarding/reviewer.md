@@ -22,11 +22,11 @@ The user's request, if `aviator onboard` was given one, follows the setup facts 
 
 ## 1. Pick the review
 
-If the user named one, use it. Otherwise list what's waiting on them with `aviator attention list --json`, and explain in a line: a review's **attention** sits with whoever needs to act next, and it moves between author and reviewers as they go.
+If the user named one, use it. Otherwise list what's waiting on them with `aviator attention list --json`, and offer only the `needs-review` ones that have a `session`; the rest have no Verify review or aren't theirs to review. Explain in a line: a review's **attention** sits with whoever needs to act next, and it moves between author and reviewers as they go.
 
 Recommend one that has results and a few decisions, and a diff small enough to finish now. Say why in a line.
 
-Nothing waiting on them: offer to walk through a teammate's recent review they can open, read-only. Say nothing will be posted on it, since it isn't theirs to review, and skip step 5.
+None of those: offer to walk through a teammate's recent review they can open, read-only. Say nothing will be posted on it, since it isn't theirs to review, and skip step 5.
 
 ## 2. Read the review
 
@@ -49,9 +49,9 @@ Follow `verify-review`. Bring the user what you found: the gaps, the decisions y
 
 ## 5. Respond
 
-Explain where each kind of point goes as you draft it: a line comment for code, a thread on the intent, a criterion or a piece of evidence, a comment on a decision, which reopens it if it was settled. Comments post under the user's name and reach GitHub too.
+Explain where each kind of point goes as you draft it: a line comment for code, a thread on the intent, a criterion or a piece of evidence, a comment on a decision, which reopens it if it was settled. Comments post under the user's name. Only line comments and replies to GitHub threads reach GitHub; the rest stay in Aviator.
 
-Show every comment before posting. Then ask whether to approve, request changes, or leave it for now. Approve only on the user's yes, after the comments are up, the way `verify-review` does; approving on the review page does the same, as the user's GitHub account. Approval starts a Verify run if this commit hasn't had one. If they don't approve, explain that comments on the review notify nobody: **Finish review**, then **Pass to author** on the review page is what hands the attention back to the author.
+Show every comment before posting. Then ask whether to approve or pass it back to the author. Approve only on the user's yes, after the comments are up, the way `verify-review` does; approving on the review page does the same, as the user's GitHub account. Approval starts a Verify run if this commit hasn't had one. To pass it back, explain that comments on the review notify nobody: **Finish review**, then **Pass to author** on the review page is what hands the attention back to the author.
 
 ## 6. Wrap up
 
