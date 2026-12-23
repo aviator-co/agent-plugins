@@ -22,11 +22,11 @@ Agent hooks remind your agent to use verify-submit and verify-review at the righ
 - When the agent pulls up a PR to review, they point it at that PR's Verify review.
 - After a commit or push, they have the agent check the branch's Verify session.
 
-The hooks only add reminders. They never submit anything or block the agent. Set them up from inside your repository with the `aviator` CLI:
+The hooks only add reminders. They never submit anything or block the agent. Set them up with the `aviator` CLI:
 
 ```bash
-aviator init                # for everyone on the repo, once you commit the settings it writes
-aviator init --scope self   # for every repo on your machine
+aviator init                # for every repo on your machine
+aviator init --scope team   # for everyone on the repo, once you commit the settings it writes
 aviator init --scope local  # for this repo, just for you
 ```
 
@@ -70,7 +70,7 @@ Teams can say what they want to see for their code in guidance files: markdown w
 [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine) walks through each of these:
 
 - An [Aviator](https://app.aviator.co) account, with GitHub connected under Settings → Personal → Integrations, and your repository [connected](https://docs.aviator.co/verify/how-to-guides/connect-a-repository)
-- The `aviator` CLI, signed in with `aviator login`:
+- The `aviator` CLI, signed in with `aviator init` or `aviator login`:
 
   ```bash
   brew trust aviator-co/tap  # needed on Homebrew 6 and later

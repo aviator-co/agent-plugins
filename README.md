@@ -33,7 +33,7 @@ Without Homebrew, see [installing `aviator` without Homebrew](https://docs.aviat
 
 Then set them up:
 
-- **aviator:** run `aviator login`, connect GitHub and your repository to Aviator, and run `aviator init` to set up the [agent hooks](https://docs.aviator.co/verify/how-to-guides/set-up-agent-hooks) that prompt your agent to use verify-submit. [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine) walks through each step.
+- **aviator:** connect GitHub and your repository to Aviator, then run `aviator init` to sign in and set up the [agent hooks](https://docs.aviator.co/verify/how-to-guides/set-up-agent-hooks) that prompt your agent to use verify-submit. [Setting up your machine](https://docs.aviator.co/verify/setting-up-your-machine) walks through each step.
 - **av-cli:** run `av init` in your repository, and sign in to GitHub with `gh auth login` or a [personal access token](https://docs.aviator.co/aviator-cli/configuration#github-personal-access-token).
 
 ## Install
