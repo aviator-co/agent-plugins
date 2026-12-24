@@ -47,7 +47,7 @@ Ask in plain words:
 - "we don't have a preview for this, I'll run it locally and submit the evidence"
 - "add a before and after to this review"
 
-Or run a skill directly with `/aviator:verify-submit`, `/aviator:verify-review`, `/aviator:decisions`, `/aviator:verify-evidence` or `/aviator:specbits`.
+Or run a skill directly with `/aviator:verify-submit`, `/aviator:verify-review` or `/aviator:decisions`.
 
 ## What you get
 
@@ -59,11 +59,11 @@ As the PR changes, it updates the criteria on the existing session. When Verify 
 
 **decisions** pulls the decisions out of your session (what was chosen and why, the risks accepted, the bugs fixed, the questions answered) and shows you the drafts. Once you confirm, it records them on each PR's Verify session, credited to you or to the agent that made each call, so reviewers can see why the code looks the way it does. Anyone with access to the session can read them, and they can't be deleted. verify-submit shows you the drafts alongside the acceptance criteria, and you can run it yourself after more work.
 
-**verify-evidence** is for changes Verify can't run in a preview. It works out what would prove each criterion, runs the change the way your repo documents, and captures what each step showed: screenshots, page markup, console output, API responses. It asks before running anything that creates data or reaches past your local app, and summarizes what it'll submit before anything uploads. Verify judges the criteria from that evidence, and after each new commit it waits for evidence from that commit. Every file is a real capture from the run, never written or edited, since your reviewers see it as what the change did.
+When Verify can't run a change in a preview, verify-submit can submit **evidence from a local run** instead. It works out what would prove each criterion, runs the change the way your repo documents, and captures what each step showed: screenshots, page markup, console output, API responses. It asks before running anything that creates data or reaches past your local app, and summarizes what it'll submit before anything uploads. Verify judges the criteria from that evidence, and after each new commit it waits for evidence from that commit. Every file is a real capture from the run, never written or edited, since your reviewers see it as what the change did.
 
-**specbits** shows a reviewer what the change looks like, in the review's Overview, so they can understand it without reading the diff: a before and after of what the system does, a changed data shape, a flow between services, the strings a user now sees. It writes them as a Mermaid diagram, a short table or a few sentences, with links into the PR's diff, and shows them to you before submitting. verify-submit loads it after it creates or refreshes a session.
+verify-submit also drafts **specbits**, which show a reviewer what the change looks like, in the review's Overview, so they can understand it without reading the diff: a before and after of what the system does, a changed data shape, a flow between services, the strings a user now sees. Each is a Mermaid diagram, a short table or a few sentences, with links into the PR's diff. You confirm them along with the intent and criteria, and you can ask for one on a review that already exists.
 
-Teams can say what they want to see for their code in guidance files: markdown with a `category`, optional `paths` globs, and a sentence or two of prose. They go in `.aviator/specbits/`, or next to the code as `<name>.specbits.md`. The skill reads the ones that apply to the files a PR changes.
+Teams can say what they want to see for their code in guidance files: markdown with a `category`, optional `paths` globs, and a sentence or two of prose. They go in `.aviator/specbits/`, or next to the code as `<name>.specbits.md`. verify-submit reads the ones that apply to the files a PR changes.
 
 ## Requirements
 
@@ -93,7 +93,7 @@ export AVIATOR_API_HOST=https://aviator.your-company.com
 
 The plugin contains only skills: no hooks, MCP servers, or scripts. The agent hooks above are separate, written into your agent's settings by `aviator init`. The skills have your agent run `aviator`, `gh`, and `git`, the CLIs you installed and signed in to yourself.
 
-- **Locally:** reads your branch's diff and changed files, and can write the criteria list to a file for the `aviator` CLI to read. verify-evidence also runs your app the way your repo documents and saves its captures under `/tmp` or the session's scratch directory.
+- **Locally:** reads your branch's diff and changed files, and can write the criteria list to a file for the `aviator` CLI to read. For local evidence, it also runs your app the way your repo documents and saves its captures under `/tmp` or the session's scratch directory.
 - **To Aviator** (`api.aviator.co`, or your `AVIATOR_API_HOST`), through the `aviator` CLI: the intent, the acceptance criteria, the decisions you confirm (their text, plus the model, harness and skills behind the agent's calls), the evidence files and manifest you approve, the specbits you approve, the comments you approve (with the same details about the agent), and the repository and branches they apply to. It reads back session status and Verify results.
 - **To GitHub**, through `gh` or `av`: reads pull request bases and descriptions, and adds the `Review:` line to the top of the description of the PR for this work. Comments on code go through Aviator and post to the PR under your GitHub account. If you ask your agent to approve a PR, it does that with `gh`.
 

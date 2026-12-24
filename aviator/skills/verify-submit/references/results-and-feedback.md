@@ -40,6 +40,6 @@ A fix can make the criteria stale, so finish with step 5 of the skill. Once ever
 
 A run checks every criterion again and costs the user one of their runs. The next automatic run picks up a fix anyway, so propose one only when the user wants the answer sooner. Push first, since a run checks the pushed head, then `aviator verify r/<n>`. If neither the commit nor the criteria changed, you get the last run back unless you add `--force`.
 
-On a review with submitted evidence, a run waits for evidence from the PR's head. Load `verify-evidence` for that, and for a verdict the evidence didn't settle.
+On a review with submitted evidence, a run waits for evidence from the PR's head. Read [local-evidence.md](local-evidence.md) for that, and for a verdict the evidence didn't settle.
 
 If a run is refused because the workspace is out of runs (402) or verification is turned off (409), nothing failed. Tell the user the review is ready, with its link: comments, decisions and approval still work, and an admin can add runs or turn verification on. Other 409s are different refusals, so go by their message.

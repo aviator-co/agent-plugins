@@ -1,27 +1,14 @@
----
-name: specbits
-description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. Load after verify-submit creates or refreshes a session, and when the user asks for specbits, an overview, or a diagram for a PR or review."
----
-
 # Specbits for a Verify review
 
 A review page's Overview section shows specbits the author's agent submitted: each is a short markdown body, a Mermaid diagram, or both. A reviewer reads them right after the intent, and ideally never needs the diff.
 
 **A specbit shows what the change looks like, so a reviewer can understand it without reading the diff. Add one wherever it shows something the intent doesn't already say.** The Overview is the first place a reviewer looks, so a specbit can show something the criteria or the decisions also cover. Keep each one small, and let how many there are follow how complex the change is: one short diagram or table can be the whole Overview of a simple change, and a complex one takes several.
 
-## Arguments
-
-$ARGUMENTS - Optional: the review (`r/<n>`), or what the user wants shown.
-
-## 1. Find the review
-
-- **Signed in:** on an auth error, tell the user to run `aviator login`.
-- **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first, then come back.
-- **What's there now:** `aviator specbits list r/<n> --json` and `aviator decisions list r/<n> --json`.
+If there's already a review, read what's on it first: `aviator specbits list r/<n> --json` and `aviator decisions list r/<n> --json`. A submit replaces the whole set, so anything you leave out is gone.
 
 Read `aviator specbits submit --help` before writing a file. The CLI is the source of truth for the format and limits.
 
-## 2. Find what helps
+## Find what helps
 
 The reader knows the codebase and has just read the intent. With the intent and the change itself in mind, ask what a reviewer would have to read the diff to find out. A specbit is for that. Read the diff against the branch's parent when the conversation doesn't already hold the change.
 
@@ -49,9 +36,9 @@ A repo's teams can say what they want to see in reviews of their code, in guidan
 
 Each is a place to look, under the `category` it names, and the question is still whether a specbit there makes this change clearer. Its `--help` has the file format, for when the user asks to add guidance.
 
-When nothing helps, tell the user that in a line, with what you considered, and stop. Never skip specbits without saying so.
+When nothing helps, tell the user that in a line, with what you considered, and write none. Never skip specbits without saying so.
 
-## 3. Write them
+## Write them
 
 Keep each one small enough to take in at a glance. Specbits start collapsed, so the title carries the weight.
 
@@ -61,16 +48,18 @@ Keep each one small enough to take in at a glance. Specbits start collapsed, so 
 - **`diagram`:** Mermaid source. Draw what a reader would name: systems, services, states, actors, decisions and their outcomes. A decision flow is worth drawing even when one function holds it, but never draw which function calls which, since that's the diff redrawn. Draw what the PR adds or changes plus the one neighbor on each side, and mark nodes with `:::new`, `:::changed` and `:::removed`. A sequence diagram has no such marks, so say what's new in a note. When the path itself changed, draw the before and the after side by side in one diagram, or as two specbits when one would be too much to take in.
 - **`body`:** a few sentences or a table. Beside a diagram, it holds what the diagram can't: the copy, the values, the file links. Never repeat a diagram as rows. Define a term the first time the body uses it, when a reader outside the change wouldn't know it.
 - **File links go inline, on the phrase they support.** Write `[polls every 2s for 20s](frontend/src/components/QueueButton.tsx:165-180)`, with the target as `path`, `path:40` or `path:40-48` from the repo root. When a PR of the review changes the file, the link opens that file in the review's Code page; otherwise it opens the file at the specbits' commit. Link the few places a reader would jump to, and leave `references` out.
-- **`head_sha`:** `git rev-parse HEAD` of the branch: the commit the line numbers refer to, and the commit other files open at.
+- **`head_sha`:** `git rev-parse HEAD` of the branch: the commit the line numbers refer to, and the commit other files open at. Set it when you submit, and if the code changed since you drafted, check the links again.
 - **`pr_numbers`:** only on a review that covers several PRs, to name the PR a specbit is about. When several PRs change a linked file, the link opens the diff of the one named here, else the one whose head is `head_sha`, else the one highest in the stack.
 - **`summary`:** leave it out unless several specbits need a sentence to frame them.
-- **`author`:** you, as `coding_agent`, with your model id, harness name, and the skills loaded this session that shaped the specbits. Don't list this skill.
+- **`author`:** you, as `coding_agent`, with your model id, harness name, and the skills loaded this session that shaped the specbits. Don't list `verify-submit`.
 
 Leave out secrets, customer names and production data.
 
-## 4. Show the user, then submit
+## Show the user, then submit
 
-Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. Ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit nothing and report the drafts.
+In a first submission, or an update that also changes the criteria, show them with the rest and let that one yes cover them. When only the specbits change, they get their own.
+
+Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. On their own, ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit nothing and report the drafts.
 
 ```bash
 aviator specbits submit r/<n> --file <set.json> --json
@@ -78,6 +67,6 @@ aviator specbits submit r/<n> --file <set.json> --json
 
 A submit replaces the whole set, so the file holds every specbit that should remain. Then open the review and check that each diagram rendered and each link goes where you meant.
 
-## 5. Keep them true
+## Keep them true
 
-After every push, submit the whole set again with the new `head_sha`, so its line numbers match the PR's head. Check that each link's lines still point at the same code, and that every row and number still matches it. When the push changes what a specbit shows, update it first, with the user's yes as in step 4. A resubmission that changes only `head_sha` and line numbers doesn't need one. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
+After every push, submit the whole set again with the new `head_sha`, so its line numbers match the PR's head. Check that each link's lines still point at the same code, and that every row and number still matches it. When the push changes what a specbit shows, update it first, with the user's yes. A resubmission that changes only `head_sha` and line numbers doesn't need one. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.

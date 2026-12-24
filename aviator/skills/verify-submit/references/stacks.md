@@ -58,7 +58,7 @@ Each PR's `Review:` line has to name the review it's in now. On a draft, the lin
 2. `aviator verify add --new --from r/<n>` with the PRs that move, and theirs. It's ready straight away, so propose a run.
 3. Point each moved PR's `Review:` line at the new review.
 
-After any of these, load `specbits` for every review that changed, since nothing was pushed to prompt it.
+After any of these, follow [specbits.md](specbits.md) for every review that changed, since nothing was pushed to prompt it.
 
 ## What the server refuses
 
