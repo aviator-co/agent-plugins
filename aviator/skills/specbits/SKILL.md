@@ -16,7 +16,7 @@ $ARGUMENTS - Optional: the review (`r/<n>`), or what the user wants shown.
 ## 1. Find the review
 
 - **Signed in:** on an auth error, tell the user to run `aviator login`.
-- **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first. When it loaded this skill to draft, the review doesn't exist yet: draft through step 3, and submit once the review exists and the branch is pushed.
+- **The review:** `aviator sessions --repo <owner/repo> --branch <branch> --json`. With none, load the `verify-submit` skill first. When it loaded this skill to draft and the review doesn't exist yet, draft through step 3, and submit once the review exists and the branch is pushed. When the PR is joining a review that already has specbits, a submit would replace them all: start from the current set, and show the user the full new set, the other PRs' specbits included.
 - **What's there now:** `aviator specbits list r/<n> --json` and `aviator decisions list r/<n> --json`.
 
 Read `aviator specbits submit --help` before writing a file. The CLI is the source of truth for the format and limits.
@@ -70,7 +70,7 @@ Leave out secrets, customer names and production data.
 
 ## 4. Show the user, then submit
 
-Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. Ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit nothing and report the drafts. When another skill loaded this one and the user already approved these exact specbits, skip the preview.
+Show each specbit's category and title with one line on what it clarifies, and the body or diagram source in full. Ask "Anything to change before I submit these?" and submit on an explicit yes. With no user present, submit no new or changed specbit and report the drafts. When another skill loaded this one and the user already approved these exact specbits, skip the preview.
 
 ```bash
 aviator specbits submit r/<n> --file <set.json> --json
@@ -80,4 +80,9 @@ A submit replaces the whole set, so the file holds every specbit that should rem
 
 ## 5. Keep them true
 
-After a push, check the specbits against what it changed. When it changes what a specbit shows, update that one and submit the set again, with the user's yes as in step 4. When it only moves lines a specbit links to, submit again with the new `head_sha` and line numbers, without asking. When it does neither, leave the set as it is. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.
+After every push, check two things:
+
+- **Each link still points at the code it was written for.** A rebase can move those lines without changing any of the PR's own code, and the Code page looks the line numbers up in the current diff. When any moved, submit the set again with the new `head_sha` and line numbers, without asking.
+- **The specbits still show the change.** When the push changes what one shows, update it. When the push adds something a reviewer would need one for, or the review has none, draft it as in steps 2 and 3. Then submit the full set with the user's yes as in step 4.
+
+When neither applies, leave the set as it is. A set can be replaced but not emptied, so if no specbit helps any more, tell the user.

@@ -29,7 +29,7 @@ A new review that will hold one PR is a normal submission. One that will hold se
 
 The intent and criteria cover every PR in the review: the diff from the lowest PR's base to the top PR. Leave out what a review lower in the stack already covers.
 
-Every change to which PRs a review holds sends the **full** intent and criteria again, with the `version` you read them at. So each time: read them with `aviator show r/<n> --json`, rewrite them for the PRs it will hold, fix conflicts and duplicates, and show the user the result with the title. Choosing which PRs go where isn't a yes to the text. With several reviews, show each one under its PRs, so a criterion in the wrong review stands out. If the version is refused, read again and redo it.
+Every change to which PRs a review holds sends the **full** intent and criteria again, with the `version` you read them at. So each time: read them with `aviator show r/<n> --json`, rewrite them for the PRs it will hold, fix conflicts and duplicates, and show the user the result with the title and the specbits. A specbits submit replaces the review's whole set, so the `specbits` skill starts from the set the review has and drafts the full one for the PRs it will hold. Choosing which PRs go where isn't a yes to the text. With several reviews, show each one under its PRs, so a criterion in the wrong review stands out. If the version is refused, read again and redo it.
 
 **Title:** give a review a `--title` when it holds, or will hold, several PRs. Otherwise it's titled after its whole intent. Write it like a PR title for the whole change, under 60 characters. It sticks, so send a new one only when what the review is about changes. A one-PR review takes its PR's title, so leave `--title` off. If a review with a title you sent goes down to one PR, send that PR's title.
 
@@ -38,7 +38,7 @@ Every change to which PRs a review holds sends the **full** intent and criteria 
 1. Submit the lowest PR's branch with `aviator verify --draft --title "..."` and the usual flags. `--draft` works though `--help` doesn't list it. A draft never runs.
 2. Check that `state` is `draft`. If it isn't, stop and tell the user: the branch now has a review that isn't the draft you need.
 3. Open that PR, then add the others as they open. Several can go in one `add`, in any order. Hook reminders to submit their branches don't apply, since they join this review.
-4. Show the user the PRs, title, intent and criteria, and on their yes run `aviator verify ready r/<n>`. This starts no run.
+4. Show the user the PRs, title, intent, criteria and specbits, and on their yes run `aviator verify ready r/<n>`. This starts no run.
 
 With local evidence, still use `--draft`, not `--external-evidence`. Once every PR is in, capture at the top PR's head and submit that instead of running `ready`: the submission makes the review active.
 
@@ -50,15 +50,15 @@ Each PR's `Review:` line has to name the review it's in now. On a draft, the lin
 
 **Add:** `aviator verify add r/<n> --pr <number>`. On a draft, the user's yes can wait for `ready`. A ready or regular review has no later step, so get it before the `add`, then propose a run.
 
-**Remove:** restack the PRs above it first, then `aviator verify remove r/<n> --pr <number>`, with the intent and criteria for the PRs that stay. Get a yes even if neither changed. Then delete the `Review:` line and the blank line after it from the removed PR's body, or editing that body later could add it back to a draft. A PR closed without merging blocks its review until it's reopened or removed.
+**Remove:** restack the PRs above it first, then `aviator verify remove r/<n> --pr <number>`, with the intent and criteria for the PRs that stay, and the specbits without the ones about the removed PR. Get a yes even if none of them changed. Then delete the `Review:` line and the blank line after it from the removed PR's body, or editing that body later could add it back to a draft. A PR closed without merging blocks its review until it's reopened or removed.
 
-**Split:** the PRs that r/<n>'s intent, criteria and decisions are mostly about keep r/<n>, since its decisions and history stay there. Ask if it's close. Write the title, intent and full criteria for both sides from their own diffs, and show the user both before running anything. Then:
+**Split:** the PRs that r/<n>'s intent, criteria and decisions are mostly about keep r/<n>, since its decisions and history stay there. Ask if it's close. Write the title, intent, full criteria and specbits for both sides from their own diffs, and show the user both before running anything. Then:
 
 1. `aviator verify remove r/<n>` with the PRs that move, and the text for the ones that stay.
 2. `aviator verify add --new --from r/<n>` with the PRs that move, and theirs. It's ready straight away, so propose a run.
 3. Point each moved PR's `Review:` line at the new review.
 
-After any of these, load `specbits` for every review that changed, since nothing was pushed to prompt it.
+After any of these, submit the specbits the user saw, for every review that changed, since nothing was pushed to prompt it.
 
 ## What the server refuses
 
