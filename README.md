@@ -74,7 +74,26 @@ The skills themselves are plain Agent Skills folders, under `aviator/skills/` an
 
 ## Maintaining
 
+Merge PRs into `dev`, which our team installs from, with `/aviator merge`. `master` is what customers get, and only the release workflow moves it.
+
 Bump `version` in a plugin's `.claude-plugin/plugin.json` with every change to that plugin. Installed copies stay on the version they have until that string changes.
+
+### Release
+
+1. Check [what's going out](https://github.com/aviator-co/agent-plugins/compare/master...dev) and that the skill evals passed on it. Try `av-cli` changes by hand, since the evals don't cover them. If a skill needs a new CLI feature, release the CLI first.
+2. In Aviator's Releases, turn on **All branches**, cut a release from `dev`, and deploy it to production. The main **Cut Release** button uses `master`, which ships nothing.
+
+If Releases is down, run the [release workflow](https://github.com/aviator-co/agent-plugins/actions/workflows/release.yml) on the `dev` branch.
+
+### Undo a release
+
+`master` only moves forward, so an older release can't be deployed again.
+
+1. On a branch from `dev`, restore the plugin from the last good commit on `master`: `git restore --source=<commit> --staged --worktree <plugin>`. Set its `version` above `dev`'s.
+2. Merge that PR into `dev` and release.
+3. Revert it on `dev` to bring back unreleased work, and bump the version again. The bad change comes back too, so fix it before the next release.
+
+### Stuck updates
 
 If an update doesn't show up for a user, they can clear the plugin's cache and install it again:
 

@@ -1,0 +1,44 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      aviator_deployment_id:
+        description: "Database ID of deployment"
+        required: false
+        type: string
+      aviator_release_cut_commit_hash:
+        description: "Commit on dev to release, or empty for the latest"
+        required: false
+        type: string
+      aviator_release_candidate_version:
+        description: "Name of the version"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_KEY }}
+      - uses: fjogeleit/http-request-action@f98bb26551cd1af7d3eb2674578a80754ece88db # v2.0.1
+        if: inputs.aviator_deployment_id != ''
+        with:
+          url: '${{ vars.AVIATOR_API_HOST }}/api/v1/sync-deploy-github-action'
+          method: 'POST'
+          bearerToken: ${{ secrets.AVIATOR_API_TOKEN }}
+          data: '{"deployment_id": "${{ inputs.aviator_deployment_id }}", "workflow_run_id": "${{ github.run_id }}"}'
+      - name: Move master to the released commit
+        env:
+          COMMIT: ${{ inputs.aviator_release_cut_commit_hash || 'origin/dev' }}
+        run: |
+          git merge-base --is-ancestor "$COMMIT" origin/dev
+          git push origin "$COMMIT^{commit}:refs/heads/master"
