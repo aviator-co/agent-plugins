@@ -1,6 +1,6 @@
 ---
 name: verify-submit
-description: "Submit a pull request's intent and acceptance criteria to Aviator Verify, keep them current as the code changes, and act on what comes back: failing or inconclusive results, reviewers' comments, reopened decisions. Also groups a stack's PRs into reviews. In a repo that uses Aviator, load it before opening a PR, before running `aviator verify`, and before creating a branch on top of another PR's branch, without waiting to be asked. Use for \"submit this to Verify\", \"submit a spec\", \"write acceptance criteria\", \"why did Verify fail?\" and \"address the comments on my PR\"."
+description: "Submit a pull request's intent and acceptance criteria to Aviator Verify, keep them current as the code changes, and act on what comes back: failing or inconclusive results, reviewers' comments, reopened decisions, edits people make to the title or intent. Also groups a stack's PRs into reviews. In a repo that uses Aviator, load it before opening a PR, before running `aviator verify`, and before creating a branch on top of another PR's branch, without waiting to be asked. Use for \"submit this to Verify\", \"submit a spec\", \"write acceptance criteria\", \"why did Verify fail?\", \"address the comments on my PR\" and \"I edited the intent\"."
 ---
 
 # Submit for Verify
@@ -128,6 +128,8 @@ Then look for anything waiting on the author, since nobody is notified when a re
 aviator comments list r/<n> --status open --json
 aviator decisions list r/<n> --status open --json
 ```
+
+An open thread that starts "Edited the title." or "Edited the intent." is someone changing that text themselves on the review page. Handle it before you draft anything else, since it can change the scope, and the user's own edits set the voice you write in: [references/results-and-feedback.md](references/results-and-feedback.md) says how.
 
 ## 6. Act on results and feedback
 

@@ -2,7 +2,7 @@
 
 Read [reading-and-commenting.md](reading-and-commenting.md) first: how to read verdicts, evidence and threads, and how to reply.
 
-Gather everything waiting on the author, results and feedback both. Find the cause of each before proposing anything, then bring them to the user together, with one proposal each.
+Gather everything waiting on the author, results, feedback and edits to the title or intent. Find the cause of each before proposing anything, then bring them to the user together, with one proposal each.
 
 ## Results that aren't a pass
 
@@ -33,6 +33,23 @@ Check each point against the code. An open decision is a question the author has
 | Right | Fix it. Once the fix is pushed, resolve the thread, or settle the decision as `fixed`. Reply instead if the thread can't be resolved. |
 | Wrong, or not worth the change | Reply with the reason, and leave the thread for the reviewer to resolve. For a decision, the user's answer settles it. |
 | Needs the user's call | Put the question to them, then record their answer. |
+
+## Edits to the title and intent
+
+Anyone in the workspace can change a review's title and intent on its page. Each edit shows up as its own comment thread by whoever made it, on `session` for the title or `intent` for the intent. It opens with "Edited the title." or "Edited the intent.", then the text **Before** and **After**. An open one hasn't been acted on. With several open, read them oldest to newest, and act on the text the review has now (`aviator show r/<n> --json`).
+
+**When the user made the edit,** treat it like a comment from them, with these differences:
+
+- **The new text is settled.** They wrote it, so don't reword it or send your own version over it. If the code can't do what it says, ask them.
+- **Take their voice from it.** Compare before with after: what they cut, the words they swapped, how long and how formal it is now. Write that way from then on, in criteria, decisions, specbits, comments and the PR's title and description, and redo any draft you haven't sent. Text already sent can stay unless they ask.
+- **Work out what it changes.** Compare the new intent with the code, the criteria and the PR's description. Propose the code changes it asks for and the criteria that no longer fit. An edit that only rewords needs neither, so say that.
+- **Flag what got lost.** If the edit drops or blurs something the old text said and it still matters, such as a limit, a case or a reason, don't put it back yourself. Say what's missing and ask whether that was meant, in a reply on the edit's thread. Raise it as an open decision instead when the code or the criteria depend on the answer. Leave out wording they plainly cut on purpose.
+
+**When someone else made it,** treat it like a reviewer's comment. Show the user the before and after, and propose keeping the new text, along with what it changes, or putting the old text back. Don't take your voice from it.
+
+Resolve the threads you read once what they asked for is pushed and the criteria match, or right away if they only reworded. Leave one open while a question on it is unanswered. One that appeared since is a new edit.
+
+## After a fix
 
 A fix can make the criteria stale, so finish with step 5 of the skill. Once everything is handled and pushed, pass attention back to the reviewer.
 

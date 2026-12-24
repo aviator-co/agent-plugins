@@ -53,7 +53,7 @@ Or run a skill directly with `/aviator:verify-submit`, `/aviator:verify-review`,
 
 **verify-submit** reads your changes and the decisions made in the session, then drafts an intent (what the change accomplishes and why) and acceptance criteria (observable behaviors it must satisfy). Nothing is submitted until you confirm them. It then opens a Verify session for the PR and puts the session's `Review:` link at the top of the PR description, which is how Verify connects the two. In a stack, one session can hold several consecutive PRs, with criteria for their combined diff. verify-submit proposes the grouping and asks you once before it submits.
 
-As the PR changes, it updates the criteria on the existing session. When Verify results come back with failures or inconclusive verdicts, or a reviewer comments or reopens a decision, it checks each one against the code and proposes what to do. You decide.
+As the PR changes, it updates the criteria on the existing session. When Verify results come back with failures or inconclusive verdicts, or a reviewer comments or reopens a decision, it checks each one against the code and proposes what to do. You decide. If you rewrite the title or intent on the review page, it picks up your wording for what it writes next and proposes the code and criteria changes your edit calls for. If a teammate does, it shows you the change and what it would mean.
 
 **verify-review** is for reviewing someone else's PR. Your agent reads its review (the intent, criteria, specbits, decisions, results, evidence and comments), checks it against the code, and drafts feedback for the part each point is about. It works alongside any code review skill you already use. Nothing is posted, and no PR approved, until you say so.
 
