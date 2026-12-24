@@ -34,7 +34,7 @@ Check each point against the code. An open decision is a question the author has
 | Wrong, or not worth the change | Reply with the reason, and leave the thread for the reviewer to resolve. For a decision, the user's answer settles it. |
 | Needs the user's call | Put the question to them, then record their answer. |
 
-A fix can make the criteria stale, so finish with step 5 of the skill.
+A fix can make the criteria stale, so finish with step 5 of the skill. Once everything is handled and pushed, pass attention back to the reviewer.
 
 ## Runs
 

@@ -33,3 +33,12 @@ Run them as written, not in a shell loop over their names, which zsh doesn't spl
 - **Credit whoever wrote it,** with an `author` on every new comment, replies to GitHub included. You are `coding_agent` when the change is yours, and `review_agent` when you're reviewing someone else's, with your model, harness and the skills that shaped it. A comment you drafted is yours even after the user approves it. `person` is for what the user said or decided.
 - **A decision's thread goes through the `decisions` skill.** A comment on a settled decision reopens it, and nobody is notified, so do it on purpose and tell the user to let the other side know.
 - **If the server refuses something here,** it may be older than the CLI, as on a self-hosted instance. Posting through `gh` instead makes the comment read as the user's own, so ask first.
+
+## Passing attention
+
+A PR's attention says who acts next. It moves by itself when someone comments, reviews or approves on GitHub. It doesn't when they only comment on the Verify review, answer a decision or push a fix. If you're done and it's still with the user (`aviator attention r/<n>`), pass it on:
+
+```bash
+aviator attention r/<n> --set <reviewer> --remove me   # author, to whoever raised the points
+aviator attention r/<n> --author --remove me           # reviewer, back to the author
+```
