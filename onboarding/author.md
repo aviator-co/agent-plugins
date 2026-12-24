@@ -4,7 +4,7 @@ The user is new to Verify. By the end they have a real review (`r/<n>`) with res
 
 `aviator onboard` printed this walkthrough for this session only. It isn't an installed skill, so don't look for it by name. To start it again, run `aviator onboard author`.
 
-You drive the work with the installed Aviator skills (`verify-submit`, `decisions`, `verify-evidence`, `specbits`) and teach as you go. If one isn't installed, `aviator skill <name>` gets it. This walkthrough decides what to explain and when. The skills decide how each step is done, and their rules hold here too: nothing goes out under the user's name without their yes.
+You drive the work with the installed Aviator skills (`verify-submit` and `decisions`) and teach as you go. If one isn't installed, `aviator skill <name>` gets it. This walkthrough decides what to explain and when. The skills decide how each step is done, and their rules hold here too: nothing goes out under the user's name without their yes.
 
 The user's request, if `aviator onboard` was given one, follows the setup facts at the top of its output: a PR number or a task they already have in mind.
 
@@ -55,13 +55,13 @@ Keep the change small. When it's done and committed, go to step 3. Don't open th
 
 ## 3. Submit the review
 
-Load `verify-submit` and follow it, but show its draft one part at a time instead of all at once: intent, criteria, decisions, then specbits. For each part, say in two or three sentences what it is, linking its page in the docs, show this change's draft of it, and stop: ask whether they have questions or want anything changed, and wait for the answer. When all four have been through, one line recaps them and asks to submit; that yes is both `verify-submit`'s confirmation and `specbits`'.
+Load `verify-submit` and follow it, but show its draft one part at a time instead of all at once: intent, criteria, decisions, then specbits. For each part, say in two or three sentences what it is, linking its page in the docs, show this change's draft of it, and stop: ask whether they have questions or want anything changed, and wait for the answer. When all four have been through, one line recaps them and asks to submit; that yes covers everything shown, specbits included.
 
 - **The review** ([what a review shows](https://docs.aviator.co/review/concepts/what-a-review-shows)): open with it, no pause, then go on to intent.
 - **Intent** ([Intent](https://docs.aviator.co/review/concepts/intent)).
 - **Acceptance criteria** ([Writing effective acceptance criteria](https://docs.aviator.co/verify/how-to-guides/writing-effective-acceptance-criteria)): point at one you left out and why, if there was one.
 - **Decisions** ([Decisions](https://docs.aviator.co/review/concepts/decisions)).
-- **Specbits** ([Specbits](https://docs.aviator.co/review/concepts/specbits)): load `specbits` and draft them now; they're submitted once the review exists. On this first review always draft one or two, even for a small change, so the user sees what they look like: a before and after of what the user sees usually works. Say that later reviews leave them out when none would help.
+- **Specbits** ([Specbits](https://docs.aviator.co/review/concepts/specbits)): draft them now, as `verify-submit` describes; they're submitted once the review exists. On this first review always draft one or two, even for a small change, so the user sees what they look like: a before and after of what the user sees usually works. Say that later reviews leave them out when none would help.
 
 Evidence comes after the review exists, in step 4, so the user has seen their review before anything is captured. If `verify-submit` settles on local evidence, submit with `--external-evidence`, and say in the recap that the review will wait for evidence.
 
@@ -71,7 +71,7 @@ After the submission, open a new PR as a draft, so nothing notifies reviewers be
 
 Start once the user has opened the review. Say where evidence will come from, as `verify-submit` settled it ([How verification works](https://docs.aviator.co/verify/concepts/how-verification-works)).
 
-- **Local evidence:** say you'll run the change here and submit what it did, name what you'd run and capture for which criteria, and stop for questions and a go-ahead. Then follow `verify-evidence`. If the change can't run locally, or the user doesn't want to, switch the review to run without local evidence as `verify-evidence` describes, and say what judging from the code alone loses.
+- **Local evidence:** say you'll run the change here and submit what it did, name what you'd run and capture for which criteria, and stop for questions and a go-ahead. Then capture and submit it as `verify-submit` describes. If the change can't run locally, or the user doesn't want to, switch the review to run without local evidence, which `verify-submit` also covers, and say what judging from the code alone loses.
 - **Verify runs it:** say that Verify runs the change in the repo's preview, or judges it from the code where there's none, and offer a run with `aviator verify r/<n>`, started on a yes.
 
 ## 5. While it runs
