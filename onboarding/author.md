@@ -13,7 +13,7 @@ The user's request, if `aviator onboard` was given one, follows the setup facts 
 - **Explain a part when it first appears, not before.** No glossary up front. When you show the intent, say what an intent is. When the first verdict comes in, say what a verdict rests on.
 - **Two or three sentences, then show it.** Point at where it sits on the review page (`https://app.aviator.co/r/<n>`) once the review exists.
 - **Explain what happened, not what could have.** With local evidence, don't explain previews beyond a line. With all criteria passing, don't walk through waivers.
-- **Stop at real decisions and at each part of the draft:** the task, then intent, criteria, decisions and specbits one at a time (step 3), the submission, the evidence plan, a fix, a reviewer. Between them, keep going and narrate.
+- **Stop at real decisions and at each part of the draft:** the task, any open design question while building, then intent, criteria, decisions and specbits one at a time (step 3), the submission, the evidence plan, a fix, a reviewer. Between them, keep going and narrate.
 - If the user says they know a part, skip its explanation from then on.
 
 ## 0. Check the setup
@@ -49,7 +49,7 @@ Say why you're nudging toward something visible: Verify's runtime checks capture
 
 ## 2. Build it
 
-New task only. Work as you normally would, on a new branch. Before writing code, say in one line that the calls you make together now, such as which approach and what to leave out, will be written down as decisions on the review, so a reviewer sees why without asking.
+New task only. Before writing any code, say in one line that the calls you make together now, such as which approach and what to leave out, will be written down as decisions on the review, so a reviewer sees why without asking. Then work as you normally would, on a new branch. When the task has an open design question, such as one you named while pitching it, stop and ask instead of picking for the user: that's the first decision the review records, credited to them.
 
 Keep the change small. When it's done and committed, go to step 3. Don't open the PR yet: the review comes first.
 

@@ -1,6 +1,6 @@
 ---
 name: verify-review
-description: "Use a pull request's Aviator Verify review when reviewing it: read the intent, acceptance criteria, specbits, decisions, results, evidence and comments, weigh them against the code, and send feedback where the author will see it. Load alongside any review of someone else's PR in a repo that uses Aviator, together with whatever code review skill the user has, and when asked what a Verify review says or to comment on, re-review or approve a PR that has one."
+description: "Use a pull request's Aviator Verify review when reviewing it: read the intent, acceptance criteria, specbits, decisions, results, evidence and comments, weigh them against the code, and send feedback where the author will see it. Load alongside any review of someone else's PR in a repo that uses Aviator, together with whatever code review skill the user has, and when asked what's waiting on the user's review, what a Verify review says or to comment on, re-review or approve a PR that has one."
 ---
 
 # Review a PR with Verify
@@ -14,6 +14,8 @@ $ARGUMENTS: the PR or review, and anything the user wants looked at.
 ```bash
 aviator sessions --repo <owner/repo> --pr <number> --json
 ```
+
+If the user didn't name a PR, `aviator attention list` shows what's waiting on them.
 
 A stack can be split over several reviews, so look up each PR you're reviewing.
 
@@ -82,7 +84,7 @@ Comments go through `aviator comments apply`, and decisions through `aviator dec
 
 **Approve only when the user says to,** after the comments are up, with `gh pr review <number> --repo <owner/repo> --approve`. An approval covers the PR's latest commit, so if that isn't the one you read, read what changed and tell the user first.
 
-**If you don't approve,** tell the user that comments on the Verify review notify nobody. **Finish review**, then **Pass to author** on the review page does.
+**If you don't approve,** pass attention back to the author once the comments are up, since comments on the Verify review notify nobody.
 
 ## 5. Review again
 
