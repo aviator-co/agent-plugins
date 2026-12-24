@@ -1,11 +1,11 @@
 ---
 name: specbits
-description: "Decide whether a pull request needs specbits, the short diagrams, tables and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. Load after verify-submit creates or refreshes a session, and when the user asks for specbits, an overview, or a diagram for a PR or review."
+description: "Decide whether a pull request needs specbits, the short diagrams, tables, images and notes in its Verify review's Overview section that show a reviewer what the change looks like. Write the ones that help and submit them with `aviator specbits`. Load after verify-submit creates or refreshes a session, and when the user asks for specbits, an overview, or a diagram for a PR or review."
 ---
 
 # Specbits for a Verify review
 
-A review page's Overview section shows specbits the author's agent submitted: each is a short markdown body, a Mermaid diagram, or both. A reviewer reads them right after the intent, and ideally never needs the diff.
+A review page's Overview section shows specbits the author's agent submitted: each is a Mermaid diagram or an image, a short markdown body, or one of the two with a body. A reviewer reads them right after the intent, and ideally never needs the diff.
 
 **A specbit shows what the change looks like, so a reviewer can understand it without reading the diff. Add one wherever it shows something the intent doesn't already say.** The Overview is the first place a reviewer looks, so a specbit can show something the criteria or the decisions also cover. Keep each one small, and let how many there are follow how complex the change is: one short diagram or table can be the whole Overview of a simple change, and a complex one takes several.
 
@@ -58,9 +58,10 @@ Keep each one small enough to take in at a glance. Specbits start collapsed, so 
 - **`title`:** what it shows, specific to this change.
 - **`key`:** your own short name for the specbit, such as `retry-flow`, unique in the set. Reviewers' comments follow a specbit by its key, so it stays the same when the title or category changes. Leave it out if `submit --help` doesn't list it.
 - **`category`:** the tab it sits under. Use one from the list above when it fits, or your own.
-- **The form follows the shape of what it shows.** Draw it when it has an order, branches or connections: steps and decisions as a flowchart, messages between services or actors as a sequence diagram, a lifecycle as a state diagram, models and their relations as an ER diagram. Use a table for separate cases a reader looks up, such as copy, values and fields.
+- **The form follows the shape of what it shows.** Draw it when it has an order, branches or connections: steps and decisions as a flowchart, messages between services or actors as a sequence diagram, a lifecycle as a state diagram, models and their relations as an ER diagram. Use a table for separate cases a reader looks up, such as copy, values and fields. Use an image for what the change looks like on screen.
 - **`diagram`:** Mermaid source. Draw what a reader would name: systems, services, states, actors, decisions and their outcomes. A decision flow is worth drawing even when one function holds it, but never draw which function calls which, since that's the diff redrawn. Draw what the PR adds or changes plus the one neighbor on each side, and mark nodes with `:::new`, `:::changed` and `:::removed`. A sequence diagram has no such marks, so say what's new in a note. When the path itself changed, draw the before and the after side by side in one diagram, or as two specbits when one would be too much to take in.
-- **`body`:** a few sentences or a table. Beside a diagram, it holds what the diagram can't: the copy, the values, the file links. Never repeat a diagram as rows. Define a term the first time the body uses it, when a reader outside the change wouldn't know it.
+- **`image`:** a picture a diagram can't draw, such as the screen the change produces. `{"file": "<path>", "alt": "..."}` uploads a PNG, JPEG or WebP file. `{"evidence_id": <id>, "alt": "..."}` shows a screenshot already on the review, with its id from `aviator scenarios r/<n> --json`. Write `alt` as what the image shows. Never draw in an image what Mermaid can draw, since a reviewer can't comment on a line of it or follow a link from it. Leave it out if `submit --help` doesn't list it.
+- **`body`:** a few sentences or a table. Beside a diagram or an image, it holds what that can't: the copy, the values, the file links. Never repeat a diagram as rows. Define a term the first time the body uses it, when a reader outside the change wouldn't know it.
 - **File links go inline, on the phrase they support.** Write `[polls every 2s for 20s](frontend/src/components/QueueButton.tsx:165-180)`, with the target as `path`, `path:40` or `path:40-48` from the repo root. When a PR of the review changes the file, the link opens that file in the review's Code page; otherwise it opens the file at the specbits' commit. Link the few places a reader would jump to, and leave `references` out.
 - **`head_sha`:** `git rev-parse HEAD` of the branch: the commit the line numbers refer to, and the commit other files open at.
 - **`pr_numbers`:** only on a review that covers several PRs, to name the PR a specbit is about. When several PRs change a linked file, the link opens the diff of the one named here, else the one whose head is `head_sha`, else the one highest in the stack.
@@ -77,7 +78,7 @@ Show each specbit's category and title with one line on what it clarifies, and t
 aviator specbits submit r/<n> --file <set.json> --json
 ```
 
-A submit replaces the whole set, so the file holds every specbit that should remain, each with the `key` that `list --json` shows for it. Then open the review and check that each diagram rendered and each link goes where you meant.
+A submit replaces the whole set, so the file holds every specbit that should remain, each with the `key` that `list --json` shows for it. Then open the review and check that each diagram rendered, each image loaded and each link goes where you meant.
 
 ## 5. Keep them true
 
