@@ -24,7 +24,7 @@ If `aviator` is missing or not signed in, tell the user and stop. To install it:
 
 ## 1. Find where this PR belongs
 
-Do this before drafting anything, and before branching on top of another PR. When the user just asks for a PR, the review still comes first:
+Do this before drafting anything, and before branching or writing code on top of another PR. When the user just asks for a PR, the review still comes first:
 
 ```bash
 gh api repos/<owner>/<repo> --jq .full_name   # the repo's current name, for --repo
@@ -37,7 +37,7 @@ Check the name every time. A renamed repo's old name is accepted silently, and t
 |---|---|
 | You're asked to add, remove or regroup a review's PRs, or mark a stacked review ready | Read [references/stacks.md](references/stacks.md). |
 | The branch has a review | Go to step 5. A branch gets one review, so update it instead of submitting again. |
-| It's part of a stack: its base isn't trunk, it contains another unmerged branch, PRs sit on top of it, or more are planned | Read [references/stacks.md](references/stacks.md) first: which reviews can take this PR, and what adding it costs, aren't in `--help`. Then ask the user which review it goes in, before you draft. |
+| It's part of a stack: its base isn't trunk, it contains another unmerged branch, PRs sit on top of it, or more are planned | Read [references/stacks.md](references/stacks.md) first: which reviews can take this PR, and what adding it costs, aren't in `--help`. Then ask the user which review it goes in, before you create a branch, write code or draft anything. |
 | Neither | Carry on with step 2. |
 
 An open PR's base is the best sign of a stack (`gh pr view <branch> --json baseRefName`). Without one, use `git merge-base --is-ancestor <other-branch> <branch>` and take the closest ancestor as the parent. Two branches off the same trunk commit aren't a stack. If you can't tell, ask.
